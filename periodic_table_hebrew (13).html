@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="טבלת היסודות">
+<meta name="description" content="טבלת היסודות הכימיים בעברית — 118 יסודות, משחקים ובוחן">
+<link rel="manifest" href="manifest.json">
+<title>טבלת היסודות הכימיים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04070f;--bg2:#080e1a;--bg3:#0d1525;--bg4:#111d2e;
+  --border:rgba(255,255,255,0.05);--border2:rgba(255,255,255,0.1);
+  --text:#e2eaf8;--text2:#6b7fa0;--text3:#2e3d52;
+  --accent:#38bdf8;--accent2:#818cf8;--gold:#f59e0b;
+  --alkali:#f97316;--alkaline:#84cc16;--transition:#60a5fa;
+  --post:#c084fc;--metalloid:#2dd4bf;--nonmetal:#f472b6;
+  --halogen:#fb923c;--noble:#94a3b8;--lanthanide:#fbbf24;--actinide:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* === SPACE CANVAS BACKGROUND === */
+#space-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+body::before{content:none;}
+body::after{content:none;}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(4,7,15,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(56,189,248,0.12);
+  padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+  box-shadow:0 1px 30px rgba(0,0,0,0.5),0 0 0 1px rgba(56,189,248,0.04);
+}
+header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,0.4),rgba(129,140,248,0.4),transparent);
+}
+.logo{font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,#38bdf8,#818cf8,#f59e0b);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 12px rgba(56,189,248,0.3));}
+.logo-sub{font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:2px;letter-spacing:2px;}
+.search-wrap{position:relative;}
+.search-wrap input{
+  width:230px;padding:8px 14px 8px 36px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(56,189,248,0.2);
+  border-radius:24px;color:var(--text);
+  font-family:'Heebo',sans-serif;font-size:13px;
+  outline:none;transition:all .25s;direction:rtl;
+  box-shadow:0 0 0 0 rgba(56,189,248,0);
+}
+.search-wrap input:focus{
+  border-color:rgba(56,189,248,0.5);width:270px;
+  box-shadow:0 0 0 3px rgba(56,189,248,0.08),0 0 20px rgba(56,189,248,0.1);
+  background:rgba(56,189,248,0.04);
+}
+.search-wrap .si{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:rgba(56,189,248,0.5);font-size:14px;}
+.mic-btn{
+  width:36px;height:36px;border-radius:50%;border:1px solid rgba(56,189,248,0.25);
+  background:rgba(56,189,248,0.06);color:rgba(56,189,248,0.7);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all .2s;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(56,189,248,0);
+}
+.mic-btn:hover{background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.5);color:#38bdf8;}
+.mic-btn.listening{
+  background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.6);color:#ef4444;
+  animation:mic-pulse 1s ease-in-out infinite;
+  box-shadow:0 0 0 6px rgba(239,68,68,0.1);
+}
+@keyframes mic-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3);}
+  50%{box-shadow:0 0 0 10px rgba(239,68,68,0);}
+}
+.mic-toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:rgba(8,14,26,0.95);border:1px solid rgba(56,189,248,0.25);
+  border-radius:24px;padding:10px 20px;font-size:13px;color:var(--text2);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;transition:all .3s;pointer-events:none;z-index:999;
+  backdrop-filter:blur(12px);
+}
+.mic-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.mic-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:mic-pulse 1s infinite;}
+
+/* TOOLBAR */
+.toolbar{
+  padding:10px 2rem;display:flex;gap:5px;flex-wrap:wrap;align-items:center;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(8,14,26,0.98),rgba(4,7,15,0.98));
+  position:relative;z-index:40;
+}
+.fbtn{
+  font-size:11px;padding:5px 11px;border-radius:20px;
+  border:1px solid var(--border2);cursor:pointer;
+  background:rgba(255,255,255,0.02);color:var(--text2);
+  transition:all .2s;font-family:'Heebo',sans-serif;
+  display:flex;align-items:center;gap:5px;
+}
+.fbtn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;box-shadow:0 0 4px currentColor;}
+.fbtn:hover{color:var(--text);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);transform:translateY(-1px);}
+.fbtn.on{color:#fff;background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.2);box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+
+/* STATS */
+.stats{
+  display:flex;gap:2.5rem;padding:12px 2rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,7,15,0.9);
+}
+.stat{display:flex;flex-direction:column;}
+.sv{
+  font-size:22px;font-weight:900;font-family:'Space Mono',monospace;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(56,189,248,0.3));
+}
+.sl{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:1px;}
+
+/* TABLE */
+.table-wrap{padding:1.5rem 1rem 0.5rem;overflow-x:auto;position:relative;z-index:10;}
+.pt{display:grid;grid-template-columns:20px repeat(18,minmax(52px,1fr));gap:3px;min-width:980px;}
+.rl{display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;}
+.cl{display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--text3);font-family:'Space Mono',monospace;padding-bottom:4px;opacity:0.6;}
+.sp{aspect-ratio:1;}
+
+/* ELEMENT CELLS */
+.el{
+  aspect-ratio:1;border-radius:8px;cursor:pointer;
+  border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3px 2px 2px;
+  position:relative;
+  transition:transform .15s cubic-bezier(0.34,1.56,0.64,1),opacity .2s,box-shadow .2s,border-color .2s;
+  overflow:hidden;
+}
+/* Sheen effect */
+.el::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1) 0%,rgba(255,255,255,0.02) 40%,transparent 70%);
+  pointer-events:none;border-radius:inherit;
+}
+/* Glow on hover */
+.el::after{
+  content:'';position:absolute;inset:-1px;
+  border-radius:9px;opacity:0;
+  transition:opacity .2s;
+  background:linear-gradient(135deg,var(--el-color,#60a5fa),transparent);
+  z-index:-1;
+}
+.el:hover{transform:scale(1.28);z-index:30;box-shadow:0 8px 32px rgba(0,0,0,0.7),0 0 20px var(--el-glow,rgba(96,165,250,0.2));}
+.el:hover::after{opacity:0.15;}
+.el.dimmed{opacity:0.06;}
+
+.el .at-num{font-size:7px;color:rgba(255,255,255,0.35);line-height:1;font-family:'Space Mono',monospace;align-self:flex-start;padding-right:2px;margin-bottom:1px;}
+.el .en-sym{font-size:15px;font-weight:700;color:#fff;line-height:1;font-family:'Space Mono',monospace;text-align:center;text-shadow:0 0 10px rgba(255,255,255,0.3);}
+.el .he-name{font-size:8px;font-weight:600;line-height:1.25;color:rgba(255,255,255,0.75);text-align:center;width:100%;padding:0 2px;word-break:normal;white-space:normal;margin-top:1px;}
+.el .at-mass{font-size:5.5px;color:rgba(255,255,255,0.2);font-family:'Space Mono',monospace;line-height:1;margin-top:1px;}
+
+/* Category colors — richer, with gradient bg */
+.el[data-c="alkali"]    {--el-color:#f97316;--el-glow:rgba(249,115,22,0.25);border-color:rgba(249,115,22,0.45);background:linear-gradient(145deg,rgba(249,115,22,0.18),rgba(249,115,22,0.08));}
+.el[data-c="alkaline"]  {--el-color:#84cc16;--el-glow:rgba(132,204,22,0.25);border-color:rgba(132,204,22,0.45);background:linear-gradient(145deg,rgba(132,204,22,0.16),rgba(132,204,22,0.07));}
+.el[data-c="transition"]{--el-color:#60a5fa;--el-glow:rgba(96,165,250,0.2);border-color:rgba(96,165,250,0.4);background:linear-gradient(145deg,rgba(96,165,250,0.15),rgba(96,165,250,0.06));}
+.el[data-c="post"]      {--el-color:#c084fc;--el-glow:rgba(192,132,252,0.25);border-color:rgba(192,132,252,0.45);background:linear-gradient(145deg,rgba(192,132,252,0.16),rgba(192,132,252,0.07));}
+.el[data-c="metalloid"] {--el-color:#2dd4bf;--el-glow:rgba(45,212,191,0.25);border-color:rgba(45,212,191,0.45);background:linear-gradient(145deg,rgba(45,212,191,0.16),rgba(45,212,191,0.07));}
+.el[data-c="nonmetal"]  {--el-color:#f472b6;--el-glow:rgba(244,114,182,0.25);border-color:rgba(244,114,182,0.45);background:linear-gradient(145deg,rgba(244,114,182,0.16),rgba(244,114,182,0.07));}
+.el[data-c="halogen"]   {--el-color:#fb923c;--el-glow:rgba(251,146,60,0.25);border-color:rgba(251,146,60,0.45);background:linear-gradient(145deg,rgba(251,146,60,0.16),rgba(251,146,60,0.07));}
+.el[data-c="noble"]     {--el-color:#94a3b8;--el-glow:rgba(148,163,184,0.2);border-color:rgba(148,163,184,0.4);background:linear-gradient(145deg,rgba(148,163,184,0.14),rgba(148,163,184,0.06));}
+.el[data-c="lanthanide"]{--el-color:#fbbf24;--el-glow:rgba(251,191,36,0.25);border-color:rgba(251,191,36,0.45);background:linear-gradient(145deg,rgba(251,191,36,0.18),rgba(251,191,36,0.08));}
+.el[data-c="actinide"]  {--el-color:#f87171;--el-glow:rgba(248,113,113,0.25);border-color:rgba(248,113,113,0.45);background:linear-gradient(145deg,rgba(248,113,113,0.16),rgba(248,113,113,0.07));}
+
+/* SERIES */
+.series-section{margin-top:6px;}
+.series-row{display:grid;grid-template-columns:20px repeat(18,minmax(52px,1fr));gap:3px;min-width:980px;margin-bottom:3px;}
+.stag{
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:var(--text3);font-family:'Space Mono',monospace;
+  grid-column:2/4;letter-spacing:1px;
+}
+.phc{
+  aspect-ratio:1;border-radius:8px;
+  border:1px dashed rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:var(--text3);font-family:'Space Mono',monospace;
+  background:rgba(255,255,255,0.01);
+}
+
+/* LEGEND */
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px;
+  padding:14px 2rem;
+  border-top:1px solid var(--border);
+  background:rgba(4,7,15,0.95);
+  margin-top:6px;
+  align-items:center;justify-content:space-between;
+}
+.legend-items{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);}
+.li-dot{
+  width:11px;height:11px;border-radius:4px;flex-shrink:0;
+  box-shadow:0 0 6px currentColor;
+  opacity:0.85;
+}
+.game-launch-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 18px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(56,189,248,0.15),rgba(129,140,248,0.15));
+  border:1px solid rgba(129,140,248,0.35);
+  color:#a5b4fc;cursor:pointer;font-family:'Heebo',sans-serif;
+  font-size:13px;font-weight:700;transition:all .2s;
+}
+.game-launch-btn:hover{background:linear-gradient(135deg,rgba(56,189,248,0.25),rgba(129,140,248,0.25));transform:translateY(-1px);box-shadow:0 4px 20px rgba(129,140,248,0.2);}
+
+/* ===== GAME OVERLAY ===== */
+.gov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(16px);}
+.gov.open{display:flex;}
+.gpanel{
+  background:linear-gradient(160deg,#0d1525,#08111e);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:28px;width:480px;max-width:95vw;
+  position:relative;overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,0.8),0 0 0 1px rgba(255,255,255,0.04);
+  animation:pop .3s cubic-bezier(0.34,1.4,0.64,1);
+}
+.gpanel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(129,140,248,0.1) 0%,transparent 60%);
+  pointer-events:none;
+}
+.gclose{
+  position:absolute;top:16px;left:16px;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+  color:var(--text2);cursor:pointer;width:32px;height:32px;
+  border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;z-index:5;
+}
+.gclose:hover{background:rgba(255,255,255,0.12);color:#fff;transform:rotate(90deg);}
+
+/* Menu */
+.gmenu{padding:2.5rem 2rem 2rem;text-align:center;}
+.gmenu-title{font-size:1.6rem;font-weight:900;margin-bottom:6px;
+  background:linear-gradient(135deg,#38bdf8,#818cf8,#f59e0b);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.gmenu-sub{font-size:13px;color:var(--text3);margin-bottom:2rem;}
+.gmode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem;}
+.gmode-card{
+  padding:1.5rem 1rem;border-radius:16px;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.03);
+  transition:all .2s;text-align:center;
+}
+.gmode-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);box-shadow:0 8px 30px rgba(0,0,0,0.4);}
+.gmode-icon{font-size:2.5rem;margin-bottom:10px;display:block;}
+.gmode-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px;}
+.gmode-desc{font-size:11px;color:var(--text3);line-height:1.5;}
+
+/* Quiz */
+.gquiz{padding:2rem;display:none;}
+.gquiz.active{display:block;}
+.gq-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.gq-score{font-size:13px;color:var(--text2);font-family:'Space Mono',monospace;}
+.gq-streak{font-size:13px;color:#fbbf24;font-family:'Space Mono',monospace;}
+.gq-progress{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin-bottom:1.5rem;overflow:hidden;}
+.gq-bar{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:2px;transition:width .4s ease;}
+.gq-sym{
+  text-align:center;margin-bottom:1.5rem;padding:1.5rem;
+  background:rgba(255,255,255,0.02);border-radius:16px;
+  border:1px solid rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+}
+.gq-sym::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,var(--qglow,rgba(96,165,250,0.08)) 0%,transparent 70%);
+}
+.gq-sym-big{
+  font-size:72px;font-weight:900;font-family:'Space Mono',monospace;
+  text-shadow:0 0 40px var(--qcolor,#60a5fa),0 0 10px var(--qcolor,#60a5fa);
+  display:block;line-height:1;
+}
+.gq-sym-num{font-size:12px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:4px;}
+.gq-question{font-size:14px;color:var(--text2);text-align:center;margin-bottom:1rem;}
+.gq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.gq-opt{
+  padding:12px 10px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.03);
+  color:var(--text);font-family:'Heebo',sans-serif;font-size:14px;font-weight:600;
+  transition:all .18s;text-align:center;
+}
+.gq-opt:hover:not(:disabled){background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);transform:translateY(-1px);}
+.gq-opt.correct{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.5);color:#4ade80;}
+.gq-opt.wrong{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.4);color:#f87171;}
+.gq-opt:disabled{cursor:default;transform:none;}
+.gq-feedback{
+  text-align:center;margin-top:1rem;padding:10px;
+  border-radius:10px;font-size:14px;font-weight:700;
+  min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.gq-feedback.ok{color:#4ade80;}
+.gq-feedback.bad{color:#f87171;}
+.gnext{
+  width:100%;margin-top:12px;padding:12px;
+  border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  color:#000;font-family:'Heebo',sans-serif;font-size:15px;font-weight:700;
+  transition:all .2s;display:none;
+}
+.gnext.show{display:block;}
+.gnext:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(56,189,248,0.3);}
+
+/* Result screen */
+.gresult{padding:2.5rem 2rem;text-align:center;display:none;}
+.gresult.active{display:block;}
+.gresult-emoji{font-size:64px;margin-bottom:1rem;display:block;}
+.gresult-title{font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:8px;}
+.gresult-score{font-size:3rem;font-weight:900;font-family:'Space Mono',monospace;
+  background:linear-gradient(135deg,#38bdf8,#fbbf24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.gresult-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.6;}
+.gresult-btns{display:flex;gap:10px;justify-content:center;}
+.gbtn{padding:10px 22px;border-radius:14px;cursor:pointer;font-family:'Heebo',sans-serif;font-size:14px;font-weight:700;transition:all .2s;border:none;}
+.gbtn.primary{background:linear-gradient(135deg,#38bdf8,#818cf8);color:#000;}
+.gbtn.secondary{background:rgba(255,255,255,0.06);color:var(--text);border:1px solid rgba(255,255,255,0.1);}
+.gbtn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.3);}
+
+/* Memory Game */
+.gmem{padding:1.5rem 1.5rem;display:none;}
+.gmem.active{display:block;}
+.gmem-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.gmem-stats{display:flex;gap:1.5rem;}
+.gmem-stat{text-align:center;}
+.gmem-stat .v{font-size:20px;font-weight:700;font-family:'Space Mono',monospace;color:var(--accent);}
+.gmem-stat .l{font-size:10px;color:var(--text3);}
+.gmem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mcard{
+  aspect-ratio:1;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.03);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;font-family:'Space Mono',monospace;
+  transition:all .25s cubic-bezier(0.34,1.3,0.64,1);
+  position:relative;overflow:hidden;color:#fff;
+  transform-style:preserve-3d;
+}
+.mcard.flipped,.mcard.matched{background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.35);}
+.mcard.matched{background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.4);cursor:default;}
+.mcard:hover:not(.matched){transform:scale(1.05);border-color:rgba(255,255,255,0.2);}
+.mcard .mcard-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.mcard .msym{font-size:16px;color:#fff;}
+.mcard .mname{font-size:8px;color:rgba(255,255,255,0.6);}
+.mcard-front{font-size:20px;opacity:0.3;}
+
+/* ===== MODAL ===== */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(12px);}
+.ov.open{display:flex;}
+.modal{
+  background:linear-gradient(160deg,var(--bg2),var(--bg));
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:24px;
+  width:520px;max-width:95vw;max-height:90vh;
+  overflow-y:auto;position:relative;
+  animation:pop .28s cubic-bezier(0.34,1.4,0.64,1);
+  scrollbar-width:thin;scrollbar-color:var(--bg4) transparent;
+  box-shadow:0 32px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+@keyframes pop{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mcl{
+  position:absolute;top:16px;left:16px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  color:var(--text2);cursor:pointer;
+  width:32px;height:32px;border-radius:50%;
+  font-size:14px;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;z-index:5;
+}
+.mcl:hover{background:rgba(255,255,255,0.12);color:#fff;transform:rotate(90deg);}
+
+/* Modal hero */
+.mhero{
+  padding:2.5rem 2rem 2rem;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+}
+.mhero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 90% 90% at 85% 50%,var(--hg,rgba(96,165,250,0.1)) 0%,transparent 65%);
+}
+.mhero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--hc,#60a5fa),transparent);
+  opacity:0.3;
+}
+.mhi{display:flex;gap:2rem;align-items:flex-start;position:relative;}
+.msym-wrap{position:relative;}
+.msym-big{
+  font-size:88px;font-weight:900;line-height:1;
+  font-family:'Space Mono',monospace;
+  text-shadow:0 0 60px var(--hc,#60a5fa),0 0 20px var(--hc,#60a5fa);
+  display:block;
+}
+.msym-bg{
+  position:absolute;inset:-10px;
+  background:radial-gradient(circle,var(--hg,rgba(96,165,250,0.15)) 0%,transparent 70%);
+  z-index:-1;filter:blur(10px);
+}
+.mnum{font-size:11px;font-family:'Space Mono',monospace;color:var(--text3);margin-bottom:4px;letter-spacing:1px;}
+.men{font-size:26px;font-weight:800;line-height:1;color:#fff;letter-spacing:-0.5px;}
+.mhe{font-size:19px;font-weight:500;color:var(--text2);margin-top:4px;}
+.mcb{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:12px;font-size:11px;padding:4px 14px;
+  border-radius:20px;border:1px solid;font-family:'Heebo',sans-serif;
+  background:rgba(0,0,0,0.2);
+}
+
+/* Modal body */
+.mbody{padding:1.75rem 2rem 2rem;}
+.msec{margin-bottom:1.75rem;}
+.mst{
+  font-size:9px;letter-spacing:2px;color:var(--text3);
+  margin-bottom:12px;font-family:'Space Mono',monospace;
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.mst::after{content:'';flex:1;height:1px;background:var(--border);}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dc{
+  background:rgba(255,255,255,0.02);
+  border-radius:12px;padding:12px 16px;
+  border:1px solid rgba(255,255,255,0.06);
+  transition:border-color .2s;
+}
+.dc:hover{border-color:rgba(255,255,255,0.12);}
+.dc.full{grid-column:1/-1;}
+.dclbl{font-size:10px;color:var(--text3);margin-bottom:5px;letter-spacing:0.5px;}
+.dcval{font-size:20px;font-weight:700;font-family:'Space Mono',monospace;}
+.dcval.sm{font-size:14px;}
+.conf-box{
+  background:rgba(56,189,248,0.04);border-radius:12px;
+  padding:14px 16px;border:1px solid rgba(56,189,248,0.15);
+  font-size:14px;font-family:'Space Mono',monospace;
+  color:var(--accent);word-break:break-all;letter-spacing:0.5px;
+  box-shadow:inset 0 1px 0 rgba(56,189,248,0.1);
+}
+.desc-text{font-size:14px;line-height:1.85;color:var(--text2);}
+.sbadge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;}
+.solid{background:rgba(96,165,250,0.1);color:#93c5fd;border:1px solid rgba(96,165,250,0.2);}
+.liquid{background:rgba(45,212,191,0.1);color:#5eead4;border:1px solid rgba(45,212,191,0.2);}
+.gas{background:rgba(251,191,36,0.1);color:#fcd34d;border:1px solid rgba(251,191,36,0.2);}
+
+/* AI CHAT */
+.ai-chat{
+  background:rgba(255,255,255,0.02);border-radius:14px;
+  border:1px solid rgba(56,189,248,0.12);overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(56,189,248,0.06);
+}
+.ai-ir{display:flex;gap:8px;padding:12px;}
+.ai-inp{
+  flex:1;padding:9px 14px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:24px;color:var(--text);
+  font-family:'Heebo',sans-serif;font-size:13px;
+  outline:none;direction:rtl;transition:all .2s;
+}
+.ai-inp:focus{border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.04);box-shadow:0 0 0 3px rgba(56,189,248,0.06);}
+.ai-send{
+  padding:9px 16px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000;border:none;border-radius:24px;cursor:pointer;
+  font-family:'Heebo',sans-serif;font-size:13px;font-weight:700;
+  transition:all .2s;white-space:nowrap;
+  box-shadow:0 2px 12px rgba(56,189,248,0.3);
+}
+.ai-send:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(56,189,248,0.4);}
+.ai-send:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.ai-msgs{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;}
+.ai-msg{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.65;}
+.ai-msg.user{background:rgba(255,255,255,0.04);color:var(--text2);text-align:right;border:1px solid rgba(255,255,255,0.06);}
+.ai-msg.assistant{background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.1);color:var(--text);}
+.typing{display:inline-flex;gap:4px;align-items:center;}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:0.15;}40%{opacity:1;}}
+@media(max-width:640px){
+  header{padding:0 1rem;height:52px;}
+  .toolbar,.stats{padding:8px 1rem;}
+  .table-wrap{padding:.5rem .25rem;}
+  .msym-big{font-size:60px;}
+  .mhi{flex-direction:column;gap:1.5rem;}
+  .pt{grid-template-columns:16px repeat(18,minmax(38px,1fr));min-width:720px;}
+  .series-row{grid-template-columns:16px repeat(18,minmax(38px,1fr));min-width:720px;}
+}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<header>
+  <div>
+    <div class="logo">טבלת היסודות</div>
+    <div class="logo-sub">118 ELEMENTS · HEBREW EDITION</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="search-wrap">
+      <span class="si">⌕</span>
+      <input type="text" id="search" placeholder="חפש יסוד בעברית, סמל או מספר..." autocomplete="off">
+    </div>
+    <button class="mic-btn" id="mic-btn" title="חיפוש קולי">🎙️</button>
+  </div>
+</header>
+<div class="stats">
+  <div class="stat"><span class="sv">118</span><span class="sl">יסודות</span></div>
+  <div class="stat"><span class="sv">7</span><span class="sl">מחזורים</span></div>
+  <div class="stat"><span class="sv">18</span><span class="sl">קבוצות</span></div>
+  <div class="stat"><span class="sv" id="sc">118</span><span class="sl">מוצגים</span></div>
+</div>
+<div class="toolbar" id="toolbar"></div>
+<div class="table-wrap">
+  <div class="pt" id="pt"></div>
+  <div class="series-section">
+    <div class="series-row" id="lrow"></div>
+    <div class="series-row" id="arow"></div>
+  </div>
+</div>
+<div class="legend" id="legend-wrap">
+  <div class="legend-items" id="legend"></div>
+  <button class="game-launch-btn" id="game-launch-btn">🎮 משחקים ובוחן</button>
+</div>
+<div class="ov" id="ov">
+  <div class="modal" id="modal">
+    <button class="mcl" id="mcl">✕</button>
+    <div id="mc"></div>
+  </div>
+</div>
+<div class="gov" id="gov">
+  <div class="gpanel" id="gpanel">
+    <button class="gclose" id="gclose">✕</button>
+    <!-- Menu -->
+    <div class="gmenu" id="gmenu">
+      <div class="gmenu-title">🧪 מרכז המשחקים</div>
+      <div class="gmenu-sub">בחר משחק ולמד כימיה תוך כדי כיף</div>
+      <div class="gmode-grid">
+        <div class="gmode-card" id="start-quiz">
+          <span class="gmode-icon">🔬</span>
+          <div class="gmode-name">בוחן יסודות</div>
+          <div class="gmode-desc">סמל מוצג, בחר את השם העברי הנכון מבין 4 אפשרויות</div>
+        </div>
+        <div class="gmode-card" id="start-mem">
+          <span class="gmode-icon">🧩</span>
+          <div class="gmode-name">משחק זיכרון</div>
+          <div class="gmode-desc">התאם בין הסמל לשם העברי — 8 זוגות, כמה מהלכים תצטרך?</div>
+        </div>
+      </div>
+    </div>
+    <!-- Quiz -->
+    <div class="gquiz" id="gquiz">
+      <div class="gq-header">
+        <div class="gq-score" id="gq-score">ניקוד: 0</div>
+        <div class="gq-streak" id="gq-streak"></div>
+      </div>
+      <div class="gq-progress"><div class="gq-bar" id="gq-bar" style="width:0%"></div></div>
+      <div class="gq-sym" id="gq-sym">
+        <span class="gq-sym-big" id="gq-sym-big" style="color:#60a5fa">Au</span>
+        <div class="gq-sym-num" id="gq-sym-num">מספר 79</div>
+      </div>
+      <div class="gq-question" id="gq-question">מה השם העברי של היסוד?</div>
+      <div class="gq-opts" id="gq-opts"></div>
+      <div class="gq-feedback" id="gq-fb"></div>
+      <button class="gnext" id="gnext">הבא ←</button>
+    </div>
+    <!-- Memory -->
+    <div class="gmem" id="gmem-panel">
+      <div class="gmem-header">
+        <div class="gmem-stats">
+          <div class="gmem-stat"><div class="v" id="gm-moves">0</div><div class="l">מהלכים</div></div>
+          <div class="gmem-stat"><div class="v" id="gm-pairs">0/8</div><div class="l">זוגות</div></div>
+        </div>
+        <button class="gbtn secondary" id="gm-restart" style="padding:6px 14px;font-size:12px;">🔄 מחדש</button>
+      </div>
+      <div class="gmem-grid" id="gmem-grid"></div>
+    </div>
+    <!-- Result -->
+    <div class="gresult" id="gresult">
+      <span class="gresult-emoji" id="gr-emoji">🏆</span>
+      <div class="gresult-title" id="gr-title">כל הכבוד!</div>
+      <div class="gresult-score" id="gr-score">10/10</div>
+      <div class="gresult-sub" id="gr-sub"></div>
+      <div class="gresult-btns">
+        <button class="gbtn primary" id="gr-again">שחק שוב</button>
+        <button class="gbtn secondary" id="gr-menu">תפריט</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const CATS={
+  all:{he:'הכל',color:'#64748b'},
+  alkali:{he:'מתכות אלקליות',color:'#f97316'},
+  alkaline:{he:'אלקליות-עפרוריות',color:'#84cc16'},
+  transition:{he:'מתכות מעבר',color:'#60a5fa'},
+  post:{he:'פוסט-מעבר',color:'#c084fc'},
+  metalloid:{he:'מטלואידים',color:'#2dd4bf'},
+  nonmetal:{he:'אל-מתכות',color:'#f472b6'},
+  halogen:{he:'הלוגנים',color:'#fb923c'},
+  noble:{he:'גזים אצילים',color:'#94a3b8'},
+  lanthanide:{he:'לנתנידים',color:'#fbbf24'},
+  actinide:{he:'אקטינידים',color:'#f87171'},
+};
+const EL=[
+{n:1,sym:'H',en:'Hydrogen',he:'מימן',cat:'nonmetal',p:1,g:1,mass:1.008,st:'g',mp:-259.1,bp:-252.9,conf:'1s¹',desc:'הקל ביותר ביסודות ושכיח ביותר ביקום — כ-75% ממסת החומר הנראה. רכיב עיקרי של מים ותאי חיים. בכוכבים, כולל השמש, משמש כדלק לתגובות גרעיניות (היתוך). בכדור הארץ נמצא בעיקר בצורת מים ומולקולות אורגניות.'},
+{n:2,sym:'He',en:'Helium',he:'הליום',cat:'noble',p:1,g:18,mass:4.003,st:'g',mp:-272.2,bp:-268.9,conf:'1s²',desc:'גז אציל חסר צבע, ריח וטעם. השני בשכיחות ביקום. בבלוני הליום, בקירור קיצוני (ניתן לנוזל ב -269°C), ובגלאי דליפות. לא ניתן ליצור תרכובות כימיות רגילות.'},
+{n:3,sym:'Li',en:'Lithium',he:'ליתיום',cat:'alkali',p:2,g:1,mass:6.941,st:'s',mp:180.5,bp:1342,conf:'[He] 2s¹',desc:'המתכת הקלה ביותר — צפה על מים! מגיב חזק עם מים ואוויר לכן מאוחסן בשמן. בסיס סוללות ליתיום-יון בכל הטלפונים והמחשבים. גם בתרופות פסיכיאטריות לייצוב מצב רוח.'},
+{n:4,sym:'Be',en:'Beryllium',he:'בריליום',cat:'alkaline',p:2,g:2,mass:9.012,st:'s',mp:1287,bp:2469,conf:'[He] 2s²',desc:'מתכת קלה, קשה וקשיחה יותר מנחושת. רעיל מאוד — שאיפת אבקתו גורמת למחלת ריאות קשה. אבן הבריל (אמרלד, אקוומרין) מכילה בריליום. שימושים: אווירוניקה, גלאי רנטגן, כורים גרעיניים.'},
+{n:5,sym:'B',en:'Boron',he:'בורון',cat:'metalloid',p:2,g:13,mass:10.81,st:'s',mp:2076,bp:3927,conf:'[He] 2s² 2p¹',desc:'מטלואיד קשה ושביר. חיוני לצמחים בכמויות זעירות. בורקס (בורון+נתרן+חמצן) נמצא בממס לכביסה. זכוכית פיירקס עשויה בורוסיליקט. שימוש בכלי גרעין ובחומרים עמידי חום.'},
+{n:6,sym:'C',en:'Carbon',he:'פחמן',cat:'nonmetal',p:2,g:14,mass:12.011,st:'s',mp:3550,bp:4827,conf:'[He] 2s² 2p²',desc:'בסיס כל הכימיה האורגנית וכל החיים. קיים בצורות: גרפיט (עפרונות), יהלום (קשה ביותר), פולרן (כדורים מולקולריים), גרפן (שכבה חד-אטומית חזקה פי 200 מפלדה). C-14 לתיארוך רדיואקטיבי.'},
+{n:7,sym:'N',en:'Nitrogen',he:'חנקן',cat:'nonmetal',p:2,g:15,mass:14.007,st:'g',mp:-210,bp:-196,conf:'[He] 2s² 2p³',desc:'78% מהאטמוספרה שלנו. חיוני לחלבונים ול-DNA. נוזלי חנקן (-196°C) להקפאת תאים, ניסויים ואפילו גלידה! מנדלייב כינה אותו "אזוט" (ללא חיים) כי לא ניתן לנשום אותו טהור.'},
+{n:8,sym:'O',en:'Oxygen',he:'חמצן',cat:'nonmetal',p:2,g:16,mass:15.999,st:'g',mp:-218.3,bp:-183,conf:'[He] 2s² 2p⁴',desc:'21% מהאטמוספרה, חיוני לנשימה ולשריפה. שלישי בשכיחות ביקום. האוזון (O₃) מגן מקרינת UV. כמעט כל הסלעים וחול הים עשויים ממנו בשילוב עם מינרלים.'},
+{n:9,sym:'F',en:'Fluorine',he:'פלואור',cat:'halogen',p:2,g:17,mass:18.998,st:'g',mp:-219.6,bp:-188.1,conf:'[He] 2s² 2p⁵',desc:'היסוד האלקטרונגטיבי ביותר. גז צהוב-ירקרק רעיל שמגיב עם כמעט כל דבר. בטפלון (PTFE): קשר C-F חזק = דביקות-אפס. במשחת שיניים לחיזוק אמייל. HF — חומצת פלואורית, מסוכנת מאוד.'},
+{n:10,sym:'Ne',en:'Neon',he:'ניאון',cat:'noble',p:2,g:18,mass:20.18,st:'g',mp:-248.6,bp:-246.1,conf:'[He] 2s² 2p⁶',desc:'גז אציל. נותן את הזוהר האדום-כתום הקלסי בשלטי "ניאון". שכיח מאוד ביקום אך נדיר בכדור הארץ. לא ניתן ליצור תרכובות כימיות עמו. בפריקה חשמלית זוהר בצבעים שונים.'},
+{n:11,sym:'Na',en:'Sodium',he:'נתרן',cat:'alkali',p:3,g:1,mass:22.99,st:'s',mp:97.8,bp:883,conf:'[Ne] 3s¹',desc:'מרכיב מלח שולחן (NaCl). מגיב בחוזקה עם מים ופולט מימן — תגובה דרמטית! נמצא בים בכמויות גדולות. חיוני לתפקוד עצבים ושרירים בגוף האדם (איזון נוזלים, לחץ דם).'},
+{n:12,sym:'Mg',en:'Magnesium',he:'מגנזיום',cat:'alkaline',p:3,g:2,mass:24.305,st:'s',mp:650,bp:1091,conf:'[Ne] 3s²',desc:'מתכת קלה שבוערת בלהבה לבנה עיוורת. חיוני ליותר מ-300 אנזימים בגוף. בכלורופיל בצמחים (מולקולת הפוטוסינתזה). בסגסוגות קלות לתעשיית האווירוניקה.'},
+{n:13,sym:'Al',en:'Aluminum',he:'אלומיניום',cat:'post',p:3,g:13,mass:26.982,st:'s',mp:660.3,bp:2467,conf:'[Ne] 3s² 3p¹',desc:'המתכת הנפוצה ביותר בקרום כדור הארץ. קל, חזק, עמיד בחלודה. לפני 150 שנה היה יקר מזהב! המצאת האלקטרוליזה הפכה אותו לנגיש. בפחיות שתייה, מטוסים, מבנים. 100% ניתן למיחזור.'},
+{n:14,sym:'Si',en:'Silicon',he:'צרן',cat:'metalloid',p:3,g:14,mass:28.086,st:'s',mp:1414,bp:3265,conf:'[Ne] 3s² 3p²',desc:'יסוד בסיסי בתעשיית המיקרואלקטרוניקה — כל שבב, טרנזיסטור ומעגל משולב. שני בשכיחות בקרום הארץ (28%). חול ואבן צור — SiO₂. "Silicon Valley" קרוי על שמו.'},
+{n:15,sym:'P',en:'Phosphorus',he:'זרחן',cat:'nonmetal',p:3,g:15,mass:30.974,st:'s',mp:44.1,bp:280.5,conf:'[Ne] 3s² 3p³',desc:'חיוני ל-DNA, RNA ולאנרגיה תאית (ATP). עצמות ושיניים מכילות פוספט. קיים בשתי צורות: לבנה (רעיל ומתלקח!) ואדומה (יציבה — בקצה גפרורים). גז עצבים נגזר ממנו.'},
+{n:16,sym:'S',en:'Sulfur',he:'גפרית',cat:'nonmetal',p:3,g:16,mass:32.06,st:'s',mp:115.2,bp:444.6,conf:'[Ne] 3s² 3p⁴',desc:'אבקה צהובה-ירקרקה. מוכרת מ"גפרית ואש" בתנ"ך. ריח הביצים הרקובות = H₂S. חיוני לחלבונים. חומצה גופרתית (H₂SO₄) — החומצה הנמכרת ביותר בעולם. בוולקנו: גפרית יוצאת בפריצות אש.'},
+{n:17,sym:'Cl',en:'Chlorine',he:'כלור',cat:'halogen',p:3,g:17,mass:35.45,st:'g',mp:-101.5,bp:-34.1,conf:'[Ne] 3s² 3p⁵',desc:'גז ירקרק מחניק. שימש כנשק גז במלה"ע הראשונה. כיום: חיטוי מי שתייה ובריכות, ייצור PVC, ניקוי ביתי. NaCl (מלח שולחן) בטוח לחלוטין — כימיה שונה לגמרי.'},
+{n:18,sym:'Ar',en:'Argon',he:'ארגון',cat:'noble',p:3,g:18,mass:39.948,st:'g',mp:-189.3,bp:-185.8,conf:'[Ne] 3s² 3p⁶',desc:'גז אציל. 1% מהאטמוספרה. משמש להגנה על ריתוך מפני חמצון, בנורות ליבון (מאריך חיי סיב), ובמעבדות לכיסוי חומרים מגיבים. זוהר בכחול-סגול בפריקה חשמלית.'},
+{n:19,sym:'K',en:'Potassium',he:'אשלגן',cat:'alkali',p:4,g:1,mass:39.098,st:'s',mp:63.4,bp:759,conf:'[Ar] 4s¹',desc:'חיוני לתפקוד הלב (אריתמיות בהיעדרו!), ולתאי עצב. בננות עשירות בו. גורם פריחה סגולה. מגיב בחוזקה עם מים. K-40 רדיואקטיבי — מקור קרינה טבעי בגופנו!'},
+{n:20,sym:'Ca',en:'Calcium',he:'סידן',cat:'alkaline',p:4,g:2,mass:40.078,st:'s',mp:842,bp:1484,conf:'[Ar] 4s²',desc:'בסיס עצמות ושיניים (הידרוקסיאפטיט). חיוני לכיווץ שרירים ולהולכת דחפים עצביים. קיים בחלב, גבינה ועלים ירוקים. אבן גיר, שיש וגיר — כולם CaCO₃. 99% מהסידן בגוף בשלד.'},
+{n:21,sym:'Sc',en:'Scandium',he:'סקנדיום',cat:'transition',p:4,g:3,mass:44.956,st:'s',mp:1541,bp:2836,conf:'[Ar] 3d¹ 4s²',desc:'מתכת מעבר נדירה. בסגסוגות Al-Sc לתעשיית האוויר ואופניי תחרות. בנורות הלוגן מאוד בהירות לאיצטדיונים.'},
+{n:22,sym:'Ti',en:'Titanium',he:'טיטן',cat:'transition',p:4,g:4,mass:47.867,st:'s',mp:1668,bp:3287,conf:'[Ar] 3d² 4s²',desc:'מתכת "החלל" — חזקה כפלדה אך קלה פי שניים. ביו-תואמת לגוף: שתלי שיניים, מפרקי ירך. בסוניקות ובמטוסי קרב. TiO₂ — פיגמנט לבן בצבע, קרמים לעור ומשחת שיניים.'},
+{n:23,sym:'V',en:'Vanadium',he:'ונדיום',cat:'transition',p:4,g:5,mass:50.942,st:'s',mp:1910,bp:3407,conf:'[Ar] 3d³ 4s²',desc:'מתכת קשה. בפלדת ונדיום לכלי עבודה, קפיצים וברגים בעצמה גבוהה. V₂O₅ קטליזטור לייצור H₂SO₄. נמצא בנפט גולמי. חיוני לחלק מהאורגניזמים הימיים.'},
+{n:24,sym:'Cr',en:'Chromium',he:'כרום',cat:'transition',p:4,g:6,mass:51.996,st:'s',mp:1907,bp:2671,conf:'[Ar] 3d⁵ 4s¹',desc:'שם "כרום" מיוונית = צבע. נותן צבעים לאבנים: זמרד ירוק, רובי אדום. ציפוי כרום מבריק על ברזים ורכבים. בפלדת אל-חלד (סטיינלס סטיל) — עמידות בחלודה.'},
+{n:25,sym:'Mn',en:'Manganese',he:'מנגן',cat:'transition',p:4,g:7,mass:54.938,st:'s',mp:1246,bp:2061,conf:'[Ar] 3d⁵ 4s²',desc:'מתכת אפורה-כסופה. חיוני לייצור פלדה קשה. תפקיד בפוטוסינתזה. בסוללות אלקליות (MnO₂). Mn מגן על תאי הגוף מרדיקלים חופשיים דרך אנזים SOD.'},
+{n:26,sym:'Fe',en:'Iron',he:'ברזל',cat:'transition',p:4,g:8,mass:55.845,st:'s',mp:1538,bp:2861,conf:'[Ar] 3d⁶ 4s²',desc:'מתכת הציוויליזציה. ליבת כדור הארץ עשויה ממנה. המגנט הגיאומגנטי נגרם ממנה. בהמוגלובין — נושא חמצן בדם (לכן הדם אדום). מחסור = אנמיה. בסיס הפלדה לכל הבנייה המודרנית.'},
+{n:27,sym:'Co',en:'Cobalt',he:'קובלט',cat:'transition',p:4,g:9,mass:58.933,st:'s',mp:1495,bp:2927,conf:'[Ar] 3d⁷ 4s²',desc:'"כחול קובלט" — צבע עמוק בצבעים, קרמיקה וזכוכית מימי הביניים. ויטמין B12 מכיל קובלט. בסוללות ליתיום-יון מודרניות (קתודה). מגנטים Alnico חזקים.'},
+{n:28,sym:'Ni',en:'Nickel',he:'ניקל',cat:'transition',p:4,g:10,mass:58.693,st:'s',mp:1455,bp:2913,conf:'[Ar] 3d⁸ 4s²',desc:'מתכת כסופה-לבנה. עמידה בפני חמצון. בסגסוגות עמידות לחום לטורבינות. בציפוי מגן. במטבעות. מחסל חיידקים. בטרנזיסטורים ובאלקטרוניקה.'},
+{n:29,sym:'Cu',en:'Copper',he:'נחשת',cat:'transition',p:4,g:11,mass:63.546,st:'s',mp:1084.6,bp:2562,conf:'[Ar] 3d¹⁰ 4s¹',desc:'מוליך חשמל טוב ביותר לאחר כסף. אחת ממתכות הראשונות שעיבד האדם — "עידן הנחושת". בכל חוטי החשמל, מנועים. נחושת+בדיל=ברונזה. נחושת+אבץ=פליז. צבע ירקרק מחמצון.'},
+{n:30,sym:'Zn',en:'Zinc',he:'אבץ',cat:'transition',p:4,g:12,mass:65.38,st:'s',mp:419.5,bp:907,conf:'[Ar] 3d¹⁰ 4s²',desc:'גלוון (ציפוי פלדה באבץ) מגן מחלודה. חיוני למערכת החיסון ולריפוי פצעים. קרם אבץ מגן מהשמש. פליז = נחושת + אבץ. בסוללות אבץ-פחמן.'},
+{n:31,sym:'Ga',en:'Gallium',he:'גליום',cat:'post',p:4,g:13,mass:69.723,st:'s',mp:29.8,bp:2229,conf:'[Ar] 3d¹⁰ 4s² 4p¹',desc:'נמס בכף היד! נקודת היתוך 29.8°C. נוזל כסוף ביד אך לא רעיל כמו כספית. GaAs חצי מוליך מהיר. LED כחולים (GaN) זיכו את ממציאיהם בנובל 2014.'},
+{n:32,sym:'Ge',en:'Germanium',he:'גרמניום',cat:'metalloid',p:4,g:14,mass:72.63,st:'s',mp:938.3,bp:2820,conf:'[Ar] 3d¹⁰ 4s² 4p²',desc:'מנדלייב ניבא קיומו ב-1871 לפני גילויו ב-1886. אחד הטרנזיסטורים הראשונים עשוי גרמניה. בסיבים אופטיים לאינטרנט. בגלאי אינפרא-אדום לראיית לילה.'},
+{n:33,sym:'As',en:'Arsenic',he:'ארסן',cat:'metalloid',p:4,g:15,mass:74.922,st:'s',mp:816.9,bp:614,conf:'[Ar] 3d¹⁰ 4s² 4p³',desc:'"רעל המלכים" — שקוף, חסר טעם, קשה לגילוי. שימש ברצח מקובל בהיסטוריה. כיום: חצי מוליכים (GaAs), חומרי הדברה (מוגבל). Na₃AsO₄ לטיפול לוקמיה.'},
+{n:34,sym:'Se',en:'Selenium',he:'סלן',cat:'nonmetal',p:4,g:16,mass:78.971,st:'s',mp:220.8,bp:685,conf:'[Ar] 3d¹⁰ 4s² 4p⁴',desc:'חיוני בכמויות זעירות: אנטיאוקסידנט, פעילות בלוטת התריס. מחסור או עודף מסוכנים. בתאים סולאריים ישנים. בצלמיות מדפסות לייזר. בשמפו כינים (selenium sulfide).'},
+{n:35,sym:'Br',en:'Bromine',he:'ברום',cat:'halogen',p:4,g:17,mass:79.904,st:'l',mp:-7.3,bp:58.8,conf:'[Ar] 3d¹⁰ 4s² 4p⁵',desc:'אחד משני יסודות נוזליים בטמפ׳ חדר (השני: כספית). נוזל חום-כתום עם ריח חריף. בתרופות הרגעה ישנות. בחומרי עכבון אש. AgBr — הבסיס לצילום אנלוגי.'},
+{n:36,sym:'Kr',en:'Krypton',he:'קריפטון',cat:'noble',p:4,g:18,mass:83.798,st:'g',mp:-157.4,bp:-153.2,conf:'[Ar] 3d¹⁰ 4s² 4p⁶',desc:'גז אציל. נוצץ בירוק-לבן בפריקה חשמלית. בנורות פלואורסנט ובלייזרים. המטר הסטנדרטי הוגדר ב-1960 לפי אורך גל קריפטון-86. לא קשור לסופרמן!'},
+{n:37,sym:'Rb',en:'Rubidium',he:'רובידיום',cat:'alkali',p:5,g:1,mass:85.468,st:'s',mp:39.3,bp:688,conf:'[Kr] 5s¹',desc:'מתכת אלקלית רכה ומגיבה בחוזקה עם מים. בשעונים אטומיים (Rb-87). Rb-87 מתפרק לסטרונציום — לתיארוך סלעים עתיקים. מחקרים בקירור לייזר.'},
+{n:38,sym:'Sr',en:'Strontium',he:'סטרונציום',cat:'alkaline',p:5,g:2,mass:87.62,st:'s',mp:777,bp:1382,conf:'[Kr] 5s²',desc:'נותן להבה אדומה עזה לזיקוקין דינור. Sr-90 רדיואקטיבי — בגשם רדיואקטיבי לאחר פיצוצי גרעין. דומה כימית לסידן. בבדיקות עצם (DEXA).'},
+{n:39,sym:'Y',en:'Yttrium',he:'איטריום',cat:'transition',p:5,g:3,mass:88.906,st:'s',mp:1522,bp:3345,conf:'[Kr] 4d¹ 5s²',desc:'מתכת נדירה. ב-LED לבנים (YAG:Ce). בלייזרי YAG לניתוחי עיניים ועור. בסוללות NiMH ובסוכנות לסרטן עצמות.'},
+{n:40,sym:'Zr',en:'Zirconium',he:'זירקון',cat:'transition',p:5,g:4,mass:91.224,st:'s',mp:1855,bp:4409,conf:'[Kr] 4d² 5s²',desc:'שקוף לנויטרונים — בכורים גרעיניים כמעטפת לדלק. ZrO₂ — ציר קרמי לשתלי שיניים. זירקוניה קובית: חיקוי יהלום. עמידה בפני חמצון.'},
+{n:41,sym:'Nb',en:'Niobium',he:'ניוביום',cat:'transition',p:5,g:5,mass:92.906,st:'s',mp:2477,bp:4744,conf:'[Kr] 4d⁴ 5s¹',desc:'על-מוליך בטמפ׳ נמוכות. במאגנטים של MRI ומאיצי חלקיקים (CERN). בסגסוגות פלדה לצינורות גז. לתכשיטים לעור רגיש — Nb לא מגרה.'},
+{n:42,sym:'Mo',en:'Molybdenum',he:'מוליבדן',cat:'transition',p:5,g:6,mass:95.95,st:'s',mp:2623,bp:4639,conf:'[Kr] 4d⁵ 5s¹',desc:'נקודת היתוך גבוהה. בסגסוגות פלדה לחלקי מנועים וצינורות. אנזים ניטרוגנאז (קובע חנקן מהאוויר) מכיל מוליבדן. חיוני לצמחים וחיידקי קרקע.'},
+{n:43,sym:'Tc',en:'Technetium',he:'טכנציום',cat:'transition',p:5,g:7,mass:98,st:'s',mp:2157,bp:4265,conf:'[Kr] 4d⁵ 5s²',desc:'היסוד הקל ביותר ללא איזוטופ יציב. שמו: "מלאכותי" ביוונית — הראשון שסונתז (1937). Tc-99m — הנפוץ ביותר ברפואה גרעינית לסריקות עצמות, לב וגידולים.'},
+{n:44,sym:'Ru',en:'Ruthenium',he:'רותניום',cat:'transition',p:5,g:8,mass:101.07,st:'s',mp:2334,bp:4150,conf:'[Kr] 4d⁷ 5s¹',desc:'מתכת פלטינה נדירה. בציפויים על גבישי קוורץ. קטליזטור לתאי דלק ותאים סולאריים. בעטי יוקרה (עט Ru עמיד). בצ\'יפים מגנטיים לאחסון נתונים.'},
+{n:45,sym:'Rh',en:'Rhodium',he:'רודיום',cat:'transition',p:5,g:9,mass:102.91,st:'s',mp:1964,bp:3695,conf:'[Kr] 4d⁸ 5s¹',desc:'מהמתכות היקרות ביותר (יקר מזהב ×10). בממירים קטליטיים לרכבים — מחמצן CO ו-NOₓ לגזים בטוחים. ציפוי תכשיטי יוקרה (מראה כספי-לבן).'},
+{n:46,sym:'Pd',en:'Palladium',he:'פלדיום',cat:'transition',p:5,g:10,mass:106.42,st:'s',mp:1554.9,bp:2963,conf:'[Kr] 4d¹⁰',desc:'מתכת פלטינה. בממירים קטליטיים לרכבים. יכולת ייחודית: סופח ×900 נפחו מימן! נחקר לאחסון מימן. ב"זהב לבן" זול יותר מפלטינה.'},
+{n:47,sym:'Ag',en:'Silver',he:'כסף',cat:'transition',p:5,g:11,mass:107.87,st:'s',mp:961.8,bp:2162,conf:'[Kr] 4d¹⁰ 5s¹',desc:'מוליך החשמל הטוב ביותר מכל היסודות. ידוע ומוערך מהעת העתיקה. בתכשיטים, מטבעות, כלי שולחן. אנטיבקטריאלי: בחבישות רפואיות. בצילום אנלוגי (AgBr).'},
+{n:48,sym:'Cd',en:'Cadmium',he:'קדמיום',cat:'transition',p:5,g:12,mass:112.41,st:'s',mp:321.1,bp:767,conf:'[Kr] 4d¹⁰ 5s²',desc:'מתכת רעילה שנצברת בכליות. Itai-Itai disease: זיהום Cd ביפן. בסוללות Ni-Cd (יורדות משימוש). תאי CdTe לאנרגיה סולארית. פיגמנט "צהוב קדמיום".'},
+{n:49,sym:'In',en:'Indium',he:'אינדיום',cat:'post',p:5,g:13,mass:114.82,st:'s',mp:156.6,bp:2072,conf:'[Kr] 4d¹⁰ 5s² 5p¹',desc:'ITO (אינדיום-טין-אוקסיד) — ציפוי שקוף ומוליך על כל מסכי המגע ו-LCD בסמארטפון! מחסור עתידי צפוי. בגלאי IR. נדיר יותר מכסף.'},
+{n:50,sym:'Sn',en:'Tin',he:'בדיל',cat:'post',p:5,g:14,mass:118.71,st:'s',mp:231.9,bp:2602,conf:'[Kr] 4d¹⁰ 5s² 5p²',desc:'מוכר מ"עידן הברונזה" (נחושת+בדיל). ציפוי פחיות שימורים. הלחמה (Sn+Pb ישן / Sn+Ag חדש). "צרחת בדיל" — קול כשמכופפים אותו.'},
+{n:51,sym:'Sb',en:'Antimony',he:'אנטימון',cat:'metalloid',p:5,g:15,mass:121.76,st:'s',mp:630.6,bp:1587,conf:'[Kr] 4d¹⁰ 5s² 5p³',desc:'"כוחל" — שימש כקוסמטיקה בעיניים בעת העתיקה. בחומרי עכבון אש לפלסטיק ורהיטים. בסגסוגות עופרת. Sb₂S₃ בקצה גפרורי בטיחות.'},
+{n:52,sym:'Te',en:'Tellurium',he:'טלוריום',cat:'metalloid',p:5,g:16,mass:127.6,st:'s',mp:449.5,bp:989,conf:'[Kr] 4d¹⁰ 5s² 5p⁴',desc:'מטלואיד נדיר. ריח שום חזק בגוף מי שנחשף! CdTe — תאים סולאריים. בדיסקים CD/DVD-RW. נדיר יותר מזהב בקרום הארץ.'},
+{n:53,sym:'I',en:'Iodine',he:'יוד',cat:'halogen',p:5,g:17,mass:126.9,st:'s',mp:113.7,bp:184.3,conf:'[Kr] 4d¹⁰ 5s² 5p⁵',desc:'גבישים סגולים מבהיקים. מתאדה ישירות לאדים סגולים (סובלימציה). חיוני לבלוטת התריס — מחסור גורם לגויטר. יוד-תמיסה לחיטוי פצעים. I-131 לטיפול בסרטן תריס.'},
+{n:54,sym:'Xe',en:'Xenon',he:'קסנון',cat:'noble',p:5,g:18,mass:131.29,st:'g',mp:-111.9,bp:-108.1,conf:'[Kr] 4d¹⁰ 5s² 5p⁶',desc:'גז אציל. בפנסי קסנון HID לרכבים (אור לבן-כחלחל). במנועי יון לחלליות (Xenon Ion Drive). קסנון בריכוז גבוה — גז הרדמה. Xe-133 בסריקות ריאות.'},
+{n:55,sym:'Cs',en:'Cesium',he:'צזיום',cat:'alkali',p:6,g:1,mass:132.91,st:'s',mp:28.4,bp:671,conf:'[Xe] 6s¹',desc:'בסיס השעון האטומי המדויק ביותר (שגיאה: שנייה ב-300 מיליון שנה). GPS, 5G וכל הניווט המודרן תלוי בשעוני צזיום. מגיב אלים עם מים ואוויר. Cs-137 תוצר ביקוע מסוכן.'},
+{n:56,sym:'Ba',en:'Barium',he:'בריום',cat:'alkaline',p:6,g:2,mass:137.33,st:'s',mp:727,bp:1897,conf:'[Xe] 6s²',desc:'נותן צבע ירוק לזיקוקין. "חלב בריום" בצילום רנטגן: BaSO₄ אטום לקרינה — מגדיר דפנות קיבה ומעיים (BaSO₄ לא מסיס ובטוח). BaTiO₃ — פייזואלקטרי.'},
+{n:57,sym:'La',en:'Lanthanum',he:'לנתן',cat:'lanthanide',p:6,g:3,mass:138.91,st:'s',mp:920,bp:3464,conf:'[Xe] 5d¹ 6s²',desc:'ראשון הלנתנידים. בסוללות הכלאיים NiMH (Toyota Prius). בעדשות מצלמה לחיסול עיוות צבע. La₂O₃ בזכוכית עדשות. בהכשרת קטליזטורים במזקקות נפט.'},
+{n:58,sym:'Ce',en:'Cerium',he:'צריום',cat:'lanthanide',p:9,g:4,mass:140.12,st:'s',mp:795,bp:3443,conf:'[Xe] 4f¹ 5d¹ 6s²',desc:'הלנתנידה הנפוצה ביותר (שכיחה כנחושת!). בקטליזטורים לסילוק זיהום. Ce₂O₃ בולם UV. CeO₂ — נייר שמרגן. "אבני צור" במציתים: Ce+ברזל = ניצוצות.'},
+{n:59,sym:'Pr',en:'Praseodymium',he:'פרזאודימיום',cat:'lanthanide',p:9,g:5,mass:140.91,st:'s',mp:931,bp:3520,conf:'[Xe] 4f³ 6s²',desc:'נותן צבע ירוק לזכוכית ולקרמיקה. במגנטים NdFeB מוסיפים Pr להוזלת עלות. משקפי מגן לרתכים (מסנן קרינה). שמו: "תאום ירוק" ביוונית.'},
+{n:60,sym:'Nd',en:'Neodymium',he:'ניאודימיום',cat:'lanthanide',p:9,g:6,mass:144.24,st:'s',mp:1021,bp:3074,conf:'[Xe] 4f⁴ 6s²',desc:'בסיס המגנטים החזקים ביותר (Nd₂Fe₁₄B). מגנט קטן יכול לשאת ק"ג. בכל מנוע EV, טורבינות רוח, רמקולים. לייזרי Nd:YAG לניתוח. ביקוש עצום במהפכת החשמל.'},
+{n:61,sym:'Pm',en:'Promethium',he:'פרומתיום',cat:'lanthanide',p:9,g:7,mass:145,st:'s',mp:1042,bp:3000,conf:'[Xe] 4f⁵ 6s²',desc:'לנתנידה רדיואקטיבית — אין לה איזוטופ יציב. כמעט לא קיים בטבע. מיוצר בכורים גרעיניים. שימש בסוללות גרעיניות לשעוני יד בשנות ה-60. על שם פרומתאוס.'},
+{n:62,sym:'Sm',en:'Samarium',he:'סמריום',cat:'lanthanide',p:9,g:8,mass:150.36,st:'s',mp:1072,bp:1794,conf:'[Xe] 4f⁶ 6s²',desc:'מגנטי SmCo — עמיד בטמפרטורות גבוהות יותר מ-NdFeB. במנועי סרוו, כלי מוזיקה חשמליים. Sm-153 לטיפול כאב מגרורות לעצמות.'},
+{n:63,sym:'Eu',en:'Europium',he:'אירופיום',cat:'lanthanide',p:9,g:9,mass:151.96,st:'s',mp:822,bp:1596,conf:'[Xe] 4f⁷ 6s²',desc:'פלואורסנציה אדומה. בשטרות יורו: דיו פלואורסנטי לזיהוי זיוף (נראה תחת UV). בתצוגות CRT (פוספור אדום). בנורות LED "חמות". המגיב ביותר בין הלנתנידים.'},
+{n:64,sym:'Gd',en:'Gadolinium',he:'גדוליניום',cat:'lanthanide',p:9,g:10,mass:157.25,st:'s',mp:1313,bp:3273,conf:'[Xe] 4f⁷ 5d¹ 6s²',desc:'בחומרי ניגוד ל-MRI: Gd מקצר זמני רלקסציה פרוטוני — משפר ניגודיות. מגנטי ביותר. בשגנות נויטרונים בכורים גרעיניים.'},
+{n:65,sym:'Tb',en:'Terbium',he:'טרביום',cat:'lanthanide',p:9,g:11,mass:158.93,st:'s',mp:1356,bp:3230,conf:'[Xe] 4f⁹ 6s²',desc:'בנורות LED ירוקות. Terfenol-D — חומר מגנטואסטריקטיבי (משנה גודל בשדה מגנטי) לחיישני קול. בדיסקים מגנטו-אופטיים.'},
+{n:66,sym:'Dy',en:'Dysprosium',he:'דיספרוזיום',cat:'lanthanide',p:9,g:12,mass:162.5,st:'s',mp:1412,bp:2567,conf:'[Xe] 4f¹⁰ 6s²',desc:'מגביר עמידות מגנטים Nd-Fe-B בטמפ׳ גבוהות. קריטי לרכבי חשמל ולטורבינות רוח. שמו: "קשה להשיג" ביוונית. ביקוש עצום עם מהפכת החשמל.'},
+{n:67,sym:'Ho',en:'Holmium',he:'הולמיום',cat:'lanthanide',p:9,g:13,mass:164.93,st:'s',mp:1474,bp:2700,conf:'[Xe] 4f¹¹ 6s²',desc:'בעל המומנט המגנטי הגבוה ביותר מכל היסודות. בלייזרי Ho:YAG לניתוחים (אבני כליה, הערמונית). בשגנות מגנטיות ב-MRI.'},
+{n:68,sym:'Er',en:'Erbium',he:'ארביום',cat:'lanthanide',p:9,g:14,mass:167.26,st:'s',mp:1529,bp:2868,conf:'[Xe] 4f¹² 6s²',desc:'בסיבים אופטיים לאינטרנט: EDFA (Er-Doped Fiber Amplifier) — מגביר אות אור ב-1550nm. בלי Er אין אינטרנט מהיר! לייזרי Er לרפואת עור. "ורוד הזכוכית".'},
+{n:69,sym:'Tm',en:'Thulium',he:'תוליום',cat:'lanthanide',p:9,g:15,mass:168.93,st:'s',mp:1545,bp:1950,conf:'[Xe] 4f¹³ 6s²',desc:'נדיר מאוד. בלייזרי Tm:YAG ניידים לניתוחי שתן. Tm-170 (רדיואקטיבי) בצילום רנטגן ניידים. שמו: "Thule" — מיתולוגי לאי רחוק בצפון.'},
+{n:70,sym:'Yb',en:'Ytterbium',he:'איטרביום',cat:'lanthanide',p:9,g:16,mass:173.04,st:'s',mp:824,bp:1196,conf:'[Xe] 4f¹⁴ 6s²',desc:'בשעונים אטומיים מדויקים מאוד (Yb אופטי — מדויק ×100 משעוני Cs). בלייזרים תעשייתיים. חיישני לחץ קצוני. Yb-169 בסריקות גמא.'},
+{n:71,sym:'Lu',en:'Lutetium',he:'לוטציום',cat:'lanthanide',p:9,g:17,mass:174.97,st:'s',mp:1663,bp:3402,conf:'[Xe] 4f¹⁴ 5d¹ 6s²',desc:'הלנתנידה הכבדה והקשה ביותר. בסורקי PET: LYSO — גביש מהיר. Lu-177 — תרופת סרטן חדישה (Lutathera): מכוון לגידולים נוירואנדוקריניים.'},
+{n:72,sym:'Hf',en:'Hafnium',he:'הפניום',cat:'transition',p:6,g:4,mass:178.49,st:'s',mp:2233,bp:4603,conf:'[Xe] 4f¹⁴ 5d² 6s²',desc:'דומה לזירקוניום אך סופח נויטרונים. בחוטי שליטה בכורים גרעיניים. בשבבי Intel מ-2007 (HfO₂ במקום SiO₂). Intel כינה אותו "חומר המאה".'},
+{n:73,sym:'Ta',en:'Tantalum',he:'טנטל',cat:'transition',p:6,g:5,mass:180.95,st:'s',mp:3017,bp:5458,conf:'[Xe] 4f¹⁴ 5d³ 6s²',desc:'עמיד ביותר בחומצות. בקבלים לסמארטפונים. בשתלים רפואיים (לא מגרה גוף). מגיע מקונגו — "מינרל מלוכלך". נקרא Tantalus כי "אינו מגיב".'},
+{n:74,sym:'W',en:'Tungsten',he:'וולפרם',cat:'transition',p:6,g:6,mass:183.84,st:'s',mp:3422,bp:5555,conf:'[Xe] 4f¹⁴ 5d⁴ 6s²',desc:'נקודת ההיתוך הגבוהה ביותר (3422°C). בחוטי נורות ליבון. "כלי קרמט" WC בכלי עבודה. בזרנוקי X-ray. "כדורים כבדים" לטווחי ירי. שם גרמני: "זאב קצף".'},
+{n:75,sym:'Re',en:'Rhenium',he:'רניום',cat:'transition',p:6,g:7,mass:186.21,st:'s',mp:3186,bp:5596,conf:'[Xe] 4f¹⁴ 5d⁵ 6s²',desc:'נקודת רתיחה גבוהה מאוד. בשלבי מנועי סילון (סגסוגות Ni-Re-Co). קטליזטור לייצור דלק. נדיר מאוד — 1ppb בקרום. יקר ×10 מזהב.'},
+{n:76,sym:'Os',en:'Osmium',he:'אוסמיום',cat:'transition',p:6,g:8,mass:190.23,st:'s',mp:3033,bp:5012,conf:'[Xe] 4f¹⁴ 5d⁶ 6s²',desc:'הצפוף מכל היסודות. OsO₄ — ריח חריף, נדיף ורעיל לעיניים. בגלגלי עט יוקרה. שכבת אירידיום+אוסמיום ב-K-Pg (גבול דינוזאורים) — עדות למטאוריט.'},
+{n:77,sym:'Ir',en:'Iridium',he:'אירידיום',cat:'transition',p:6,g:9,mass:192.22,st:'s',mp:2446,bp:4428,conf:'[Xe] 4f¹⁴ 5d⁷ 6s²',desc:'עמיד ביותר בחמצון. שכבת אירידיום 65M שנה סימנה קץ הדינוזאורים (Alvarez 1980). הקילוגרם הסטנדרטי הישן עשוי Pt-Ir. בנרות מצת יוקרה.'},
+{n:78,sym:'Pt',en:'Platinum',he:'פלטינה',cat:'transition',p:6,g:10,mass:195.08,st:'s',mp:1768.4,bp:3825,conf:'[Xe] 4f¹⁴ 5d⁹ 6s¹',desc:'מתכת אצילה יקרה ועמידה. בתכשיטים, ממירים קטליטיים, תאי דלק. ציספלטין — כימותרפיה לסרטן (1978). בקטליזטורים לייצור חומצה גופרתית.'},
+{n:79,sym:'Au',en:'Gold',he:'זהב',cat:'transition',p:6,g:11,mass:196.97,st:'s',mp:1064.2,bp:2856,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s¹',desc:'המתכת האצילה הקלסית. עמידה בחמצון לחלוטין. אחד משני יסודות צהובים (השני: Cs). בתכשיטים, מטבעות, אלקטרוניקה (מגעים), אסטרונאוטיקה. נמצא בנהרות!'},
+{n:80,sym:'Hg',en:'Mercury',he:'כספית',cat:'transition',p:6,g:12,mass:200.59,st:'l',mp:-38.8,bp:356.7,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s²',desc:'המתכת הנוזלית היחידה בטמפ׳ חדר. בישנות: מדחומים, מדי לחץ. רעיל מאוד — פוגע במוח. MeHg בדגים. נקרא "היידרארגירוס" (כסף נוזלי).'},
+{n:81,sym:'Tl',en:'Thallium',he:'תליום',cat:'post',p:6,g:13,mass:204.38,st:'s',mp:304,bp:1473,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹',desc:'רעיל מאוד. Tl-201 בבדיקות לב גרעיניות, אך TlSO₄ שימש כרעל. "ג\'יימס בונד של הרעלים" — חסר ריח וטעם. אגאתה כריסטי השתמשה בו. בחיישני IR.'},
+{n:82,sym:'Pb',en:'Lead',he:'עופרת',cat:'post',p:6,g:14,mass:207.2,st:'s',mp:327.5,bp:1749,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²',desc:'מוכרת מהעת העתיקה. כבדה ורכה. בסוללות חומצה-עופרת. הגנה מקרינה (חלוקי X-ray). רעיל מצטבר — Flint Water Crisis. צבע עופרת: אסור!'},
+{n:83,sym:'Bi',en:'Bismuth',he:'ביסמות',cat:'post',p:6,g:15,mass:208.98,st:'s',mp:271.5,bp:1564,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³',desc:'מחצי חיים 1.9×10¹⁹ שנה — כמעט יציב. תחליף לעופרת: קליעי ציד ידידותיים. Pepto-Bismol לעיכול. גבישי ביסמות צבעוניים מדהימים (אירידיסנס).'},
+{n:84,sym:'Po',en:'Polonium',he:'פולוניום',cat:'post',p:6,g:16,mass:209,st:'s',mp:254,bp:962,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴',desc:'גילתה מארי קירי — קרתה לו על שם פולין. רדיואקטיבי מאוד (אלפא). Po-210 שימש להרעלת אלכסנדר ליטבינקו (2006). פיקוגרמים מספיקים!'},
+{n:85,sym:'At',en:'Astatine',he:'אסטטין',cat:'halogen',p:6,g:17,mass:210,st:'s',mp:302,bp:337,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵',desc:'הנדיר ביותר שמתרחש בטבע — בכל רגע כ-28 גרם בלבד בכדור הארץ! רדיואקטיבי. שמו: "לא יציב". At-211 נחקר לטיפול בסרטן תריס.'},
+{n:86,sym:'Rn',en:'Radon',he:'רדון',cat:'noble',p:6,g:18,mass:222,st:'g',mp:-71,bp:-62,conf:'[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶',desc:'גז אציל רדיואקטיבי. מסוכן בבתים (מרתפים): בקע מסלע גרניט. גורם מוביל שני לסרטן ריאות. בלתי נראה, בלתי מוחש — דורש גלאי!'},
+{n:87,sym:'Fr',en:'Francium',he:'פרנציום',cat:'alkali',p:7,g:1,mass:223,st:'s',mp:27,bp:677,conf:'[Rn] 7s¹',desc:'נדיר ביותר — כ-30 גרם בכדור הארץ בכל רגע! רדיואקטיבי, חצי חיים 22 דקות. המגיב ביותר עם מים (אף פעם לא ניתן לראות — נפחת מהר מדי).'},
+{n:88,sym:'Ra',en:'Radium',he:'רדיום',cat:'alkaline',p:7,g:2,mass:226,st:'s',mp:700,bp:1737,conf:'[Rn] 7s²',desc:'גילתה מארי קירי (1898). זוהר כחלחל בחושך. שימש בשעוני לילה זוהרים ("Radium Girls" — עובדות שנפצעו מקרינה). Ra-226 חצי חיים 1600 שנה.'},
+{n:89,sym:'Ac',en:'Actinium',he:'אקטיניום',cat:'actinide',p:7,g:3,mass:227,st:'s',mp:1050,bp:3200,conf:'[Rn] 6d¹ 7s²',desc:'ראשון האקטינידים. נותן זוהר כחול בחושך מקרינה. Ac-225 — טיפול ממוקד בסרטן (TAT: Targeted Alpha Therapy). נדיר: כ-2000 ליטר ים לגרם אחד.'},
+{n:90,sym:'Th',en:'Thorium',he:'תוריום',cat:'actinide',p:10,g:4,mass:232.04,st:'s',mp:1750,bp:4788,conf:'[Rn] 6d² 7s²',desc:'דלק גרעיני חלופי אפשרי — שכיח ×3 מאורניום. כורי תוריום: פחות פסולת, לא ניתן לפצצה גרעינית. הודו מפתחת כורי Th. שמש בזכוכית לנדריות.'},
+{n:91,sym:'Pa',en:'Protactinium',he:'פרוטקטיניום',cat:'actinide',p:10,g:5,mass:231.04,st:'s',mp:1568,bp:4027,conf:'[Rn] 5f² 6d¹ 7s²',desc:'נדיר ורדיואקטיבי. מתכלה לאקטינידם. Pa-231/Th-230: תיארוך גיאולוגי עמוק. כ-1 ק"ג נוצר מ-60 טון uraniumOre. מעט מאוד נחקר.'},
+{n:92,sym:'U',en:'Uranium',he:'אורניום',cat:'actinide',p:10,g:6,mass:238.03,st:'s',mp:1135,bp:3927,conf:'[Rn] 5f³ 6d¹ 7s²',desc:'דלק הכורים הגרעיניים. U-235 מתפלג בביקוע גרעיני. U-238: 99.3% — לא מתפלג. U מדולל בנשק קינטי. גלזורת ירוקה-צהובה ("Vaseline Glass").'},
+{n:93,sym:'Np',en:'Neptunium',he:'נפטוניום',cat:'actinide',p:10,g:7,mass:237,st:'s',mp:644,bp:4000,conf:'[Rn] 5f⁴ 6d¹ 7s²',desc:'יסוד טרנסאורניום ראשון שסונתז (1940). נוצר בכורים גרעיניים כתוצר ביניים. Np-237: חצי חיים 2.1M שנה. בעיקר מחקר.'},
+{n:94,sym:'Pu',en:'Plutonium',he:'פלוטוניום',cat:'actinide',p:10,g:8,mass:244,st:'s',mp:639.4,bp:3228,conf:'[Rn] 5f⁶ 7s²',desc:'בפצצת "השמן" (נגסאקי). Pu-238 מקור חום לחלליות Voyager, New Horizons, Curiosity (RTG). מחצי חיים 87 שנה. מסוכן בגוף — חלופת Ca בעצמות!'},
+{n:95,sym:'Am',en:'Americium',he:'אמריציום',cat:'actinide',p:10,g:9,mass:243,st:'s',mp:1176,bp:2011,conf:'[Rn] 5f⁷ 7s²',desc:'בגלאי עשן ביתיים (מיקרוגרמים Am-241)! Am פולט אלפא — מייין אוויר בתא — עשן מפריע לזרם. גלאי עשן חסך מיליוני חיים. תוצר ריקבון Pu-241.'},
+{n:96,sym:'Cm',en:'Curium',he:'קוריום',cat:'actinide',p:10,g:10,mass:247,st:'s',mp:1340,bp:3110,conf:'[Rn] 5f⁷ 6d¹ 7s²',desc:'על שם מארי ופייר קירי. Cm-244 בספקטרומטר APXS על נחתות מאדים לניתוח סלעים. מייצר חום לחלליות.'},
+{n:97,sym:'Bk',en:'Berkelium',he:'ברקליום',cat:'actinide',p:10,g:11,mass:247,st:'s',mp:1050,bp:2627,conf:'[Rn] 5f⁹ 7s²',desc:'על שם ברקלי, קליפורניה. מיוצר ב-ORNL רק כ-22mg לשנה! Bk-249 שימש כמטרה לסינתוז יסודות 113-118. מחקר טהור.'},
+{n:98,sym:'Cf',en:'Californium',he:'קליפורניום',cat:'actinide',p:10,g:12,mass:251,st:'s',mp:900,bp:1472,conf:'[Rn] 5f¹⁰ 7s²',desc:'מקור נויטרונים עוצמתי. Cf-252 לגילוי מוקשות, זהב ומינרלים. בטיפול סרטן אנדוקאוויטרי. מחיר: 27M$ לגרם! המשמש ביותר מהאקטינידים הטרנסיורניים.'},
+{n:99,sym:'Es',en:'Einsteinium',he:'אינשטיניום',cat:'actinide',p:10,g:13,mass:252,st:'s',mp:860,bp:996,conf:'[Rn] 5f¹¹ 7s²',desc:'על שם אלברט איינשטיין. התגלה בפסולת פיצוץ מימן "Ivy Mike" (1952). כ-3 מיקרוגרם לשנה ב-ORNL. מחקר כימי בסיסי בלבד.'},
+{n:100,sym:'Fm',en:'Fermium',he:'פרמיום',cat:'actinide',p:10,g:14,mass:257,st:'s',mp:1527,bp:null,conf:'[Rn] 5f¹² 7s²',desc:'על שם אנריקו פרמי. גם התגלה ב"Ivy Mike". Fm-257: היסוד הכבד ביותר לסינתוז בכמויות מוחשיות. מעבר Fm: שיטות שונות נדרשות לסינתוז.'},
+{n:101,sym:'Md',en:'Mendelevium',he:'מנדלייום',cat:'actinide',p:10,g:15,mass:258,st:'s',mp:827,bp:null,conf:'[Rn] 5f¹³ 7s²',desc:'על שם מנדלייב. סונתז 1955 — הצוות הפיק פחות מ-20 אטומים בראשונה! Md-258: חצי חיים 51 יום. מחקר טהור.'},
+{n:102,sym:'No',en:'Nobelium',he:'נובליום',cat:'actinide',p:10,g:16,mass:259,st:'s',mp:827,bp:null,conf:'[Rn] 5f¹⁴ 7s²',desc:'על שם אלפרד נובל. סינתזה שנויה במחלוקת — ספרדי, אמריקאי ורוסי טענו לגילוי ראשוני. No-259: חצי חיים 58 דקות. אטומים בודדים.'},
+{n:103,sym:'Lr',en:'Lawrencium',he:'לורנציום',cat:'actinide',p:10,g:17,mass:266,st:'s',mp:1627,bp:null,conf:'[Rn] 5f¹⁴ 7s² 7p¹',desc:'אחרון האקטינידים. על שם ארנסט לורנס (ממציא הציקלוטרון). Lr-266 חצי חיים 11 שעות — ארוך יחסית לאקטינידים כבדים.'},
+{n:104,sym:'Rf',en:'Rutherfordium',he:'רותרפורדיום',cat:'transition',p:7,g:4,mass:267,st:'s',mp:2100,bp:5500,conf:'[Rn] 5f¹⁴ 6d² 7s²',desc:'על שם ארנסט רתרפורד. ראשון "הסופר-כבד". Rf-265: חצי חיים 13 שעות. כימיה דומה ל-Zr/Hf. מחלוקת שמות בין ארה"ב ורוסיה. מחקרי בלבד.'},
+{n:105,sym:'Db',en:'Dubnium',he:'דובניום',cat:'transition',p:7,g:5,mass:268,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d³ 7s²',desc:'על שם דובנה, רוסיה. Db-268: חצי חיים 28 שעות. כימיה דומה ל-Nb/Ta. IUPAC נתן שם 1997 לאחר מחלוקת ארוכה. כמה אטומים לשנה.'},
+{n:106,sym:'Sg',en:'Seaborgium',he:'סיבורגיום',cat:'transition',p:7,g:6,mass:269,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d⁴ 7s²',desc:'על שם גלן סיבורג — זכה בנובל וגם ביסוד שנקרא לכבודו בחייו! Sg-271: חצי חיים 2 דקות. כימיה דומה ל-Cr/Mo/W. ניסויים בודדים.'},
+{n:107,sym:'Bh',en:'Bohrium',he:'בוריום',cat:'transition',p:7,g:7,mass:270,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d⁵ 7s²',desc:'על שם נילס בוהר (מודל הבוהר). Bh-270: חצי חיים 1 דקה. BhO₃Cl סונתז — קשר לקבוצה 7 מאושר. אטומים בודדים. GSI גרמניה.'},
+{n:108,sym:'Hs',en:'Hassium',he:'הסיום',cat:'transition',p:7,g:8,mass:277,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d⁶ 7s²',desc:'על שם Hessen, גרמניה. Hs-277: חצי חיים 16 שניות. HsO₄ (טטרואוקסיד) דומה ל-OsO₄ — ניסוי הוכיח. GSI גרמניה.'},
+{n:109,sym:'Mt',en:'Meitnerium',he:'מיטנריום',cat:'transition',p:7,g:9,mass:278,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d⁷ 7s²',desc:'על שם ליזה מייטנר — פיזיקאית שגילתה ביקוע גרעיני אך לא קיבלה נובל. Mt-278: חצי חיים 4.5 שניות. הכרה מאוחרת לאישה מדענית.'},
+{n:110,sym:'Ds',en:'Darmstadtium',he:'דרמשטדטיום',cat:'transition',p:7,g:10,mass:281,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d⁹ 7s¹',desc:'על שם דארמשטאט, גרמניה. Ds-281: חצי חיים 14 שניות. תיאורטית: דומה ל-Ni/Pd/Pt. ניסויים כימיים כמעט בלתי אפשריים.'},
+{n:111,sym:'Rg',en:'Roentgenium',he:'רנטגניום',cat:'transition',p:7,g:11,mass:282,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s¹',desc:'על שם וילהלם רנטגן (מגלה X-ray). Rg-282: חצי חיים 2 דקות. השפעות יחסותניות חזקות מקשות ניבוי. GSI גרמניה.'},
+{n:112,sym:'Cn',en:'Copernicium',he:'קופרניקיום',cat:'transition',p:7,g:12,mass:285,st:'g',mp:null,bp:357,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s²',desc:'על שם קופרניקוס. Cn-285: חצי חיים 28 שניות. בגלל יחסותנות: כנראה גז בטמפ׳ חדר! הניסוי הראה שאינו נדבק לזהב. GSI, 1996.'},
+{n:113,sym:'Nh',en:'Nihonium',he:'ניהוניום',cat:'post',p:7,g:13,mass:286,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹',desc:'על שם יפן. RIKEN יפן — ראשון לגלות יסוד באסיה! Nh-286: חצי חיים 9 שניות. 3 אטומים מ-2004 עד 2012. גאווה לאומית יפנית.'},
+{n:114,sym:'Fl',en:'Flerovium',he:'פלרוביום',cat:'post',p:7,g:14,mass:289,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²',desc:'על שם מעבדת פלרוב, דובנה. Fl-289: חצי חיים 2 שניות. יחסותנות חזקה — ייתכן גז! קרוב למינימום חצי חיים (האי יציבות).'},
+{n:115,sym:'Mc',en:'Moscovium',he:'מוסקוביום',cat:'post',p:7,g:15,mass:290,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³',desc:'על שם מוסקבה. גולה מ-2016. Mc-290: חצי חיים 0.65 שניות. סונתז בדובנה. מתכלה לניהוניום. 4 אטומים בסך הכל.'},
+{n:116,sym:'Lv',en:'Livermorium',he:'ליברמוריום',cat:'post',p:7,g:16,mass:293,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴',desc:'על שם לורנס ליבמור, קליפורניה. Lv-293: חצי חיים 0.06 שניות. שיתוף LLNL-JINR. מתכלה לפלרוביום. גולה 2012.'},
+{n:117,sym:'Ts',en:'Tennessine',he:'טנסין',cat:'halogen',p:7,g:17,mass:294,st:'s',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵',desc:'על שם טנסי, ארה"ב. Ts-294: חצי חיים 51ms. ההלוגן הכבד ביותר. Bk-249 כמטרה לסינתוז. ORNL-JINR. גולה רשמי 2016.'},
+{n:118,sym:'Og',en:'Oganesson',he:'אוגנסון',cat:'noble',p:7,g:18,mass:294,st:'g',mp:null,bp:null,conf:'[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶',desc:'הגז האציל הכבד ביותר. על שם יורי אוגנסיאן (בחיים!). Og-294: חצי חיים 0.69ms — 5 אטומים בלבד! תיאורטית: ייתכן מוצק בגלל יחסותנות. היסוד הכבד ביותר שנגלה.'},
+];
+let AF='all',ST='',CE=null,CH=[];
+function bf(){
+  const fc=document.getElementById('toolbar');
+  Object.entries(CATS).forEach(([k,v])=>{
+    const b=document.createElement('button');b.className='fbtn'+(k==='all'?' on':'');b.dataset.c=k;
+    const d=document.createElement('span');d.className='dot';d.style.background=v.color;
+    b.appendChild(d);b.appendChild(document.createTextNode(v.he));
+    b.onclick=()=>{AF=k;document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');rt();};
+    fc.appendChild(b);
+  });
+}
+function iv(el){
+  if(ST){const q=ST.toLowerCase();return el.sym.toLowerCase().includes(q)||el.en.toLowerCase().includes(q)||el.he.includes(ST)||String(el.n).includes(ST);}
+  return AF==='all'||el.cat===AF;
+}
+function mc(el){
+  const v=iv(el);
+  const d=document.createElement('div');d.className='el'+(v?'':' dimmed');d.dataset.c=el.cat;
+  d.title=el.he+' · '+el.en;
+  d.innerHTML=`<span class="at-num">${el.n}</span><span class="en-sym">${el.sym}</span><span class="he-name">${el.he}</span><span class="at-mass">${el.mass}</span>`;
+  d.onclick=()=>om(el);return d;
+}
+function rt(){
+  const pt=document.getElementById('pt'),lr=document.getElementById('lrow'),ar=document.getElementById('arow');
+  pt.innerHTML='';lr.innerHTML='';ar.innerHTML='';
+  document.getElementById('sc').textContent=EL.filter(iv).length;
+  const main=EL.filter(e=>e.p<=7&&e.p!==9&&e.p!==10);
+  const cs=document.createElement('div');pt.appendChild(cs);
+  for(let g=1;g<=18;g++){const c=document.createElement('div');c.className='cl';c.textContent=g;pt.appendChild(c);}
+  for(let p=1;p<=7;p++){
+    const rl=document.createElement('div');rl.className='rl';rl.textContent=p;pt.appendChild(rl);
+    for(let g=1;g<=18;g++){
+      const el=main.find(e=>e.p===p&&e.g===g);
+      if(el){pt.appendChild(mc(el));}
+      else if((p===6||p===7)&&g===3){const ph=document.createElement('div');ph.className='phc';ph.textContent=p===6?'57-71':'89-103';pt.appendChild(ph);}
+      else{const s=document.createElement('div');s.className='sp';pt.appendChild(s);}
+    }
+  }
+  const lsp=document.createElement('div');lr.appendChild(lsp);
+  const lt=document.createElement('div');lt.className='stag';lt.textContent='לנתנידים';lr.appendChild(lt);
+  const ls2=document.createElement('div');lr.appendChild(ls2);
+  for(let g=4;g<=17;g++){const el=EL.find(e=>e.p===9&&e.g===g);if(el)lr.appendChild(mc(el));else{lr.appendChild(document.createElement('div'));}}
+  lr.appendChild(document.createElement('div'));
+  const asp=document.createElement('div');ar.appendChild(asp);
+  const at=document.createElement('div');at.className='stag';at.textContent='אקטינידים';ar.appendChild(at);
+  const as2=document.createElement('div');ar.appendChild(as2);
+  for(let g=4;g<=17;g++){const el=EL.find(e=>e.p===10&&e.g===g);if(el)ar.appendChild(mc(el));else{ar.appendChild(document.createElement('div'));}}
+  ar.appendChild(document.createElement('div'));
+  bl();
+}
+function bl(){
+  const lb=document.getElementById('legend');lb.innerHTML='';
+  Object.entries(CATS).filter(([k])=>k!=='all').forEach(([k,v])=>{
+    const i=document.createElement('div');i.className='li';
+    const d=document.createElement('div');d.className='li-dot';d.style.background=v.color;
+    const s=document.createElement('span');s.textContent=v.he;
+    i.appendChild(d);i.appendChild(s);lb.appendChild(i);
+  });
+}
+
+// ===== GAMES =====
+const CAT_COLORS={alkali:'#f97316',alkaline:'#84cc16',transition:'#60a5fa',post:'#c084fc',metalloid:'#2dd4bf',nonmetal:'#f472b6',halogen:'#fb923c',noble:'#94a3b8',lanthanide:'#fbbf24',actinide:'#f87171'};
+
+function openGames(){document.getElementById('gov').classList.add('open');showMenu();}
+function closeGames(){document.getElementById('gov').classList.remove('open');}
+function showMenu(){
+  document.getElementById('gmenu').style.display='';
+  document.getElementById('gquiz').classList.remove('active');
+  document.getElementById('gmem-panel').classList.remove('active');
+  document.getElementById('gresult').classList.remove('active');
+}
+
+document.getElementById('game-launch-btn').onclick=openGames;
+document.getElementById('gclose').onclick=closeGames;
+document.getElementById('gov').onclick=e=>{if(e.target===document.getElementById('gov'))closeGames();};
+document.getElementById('gr-menu').onclick=showMenu;
+
+// ===== QUIZ =====
+let qScore=0,qTotal=0,qStreak=0,qAnswered=false,qEl=null,qMode='name';
+const QUIZ_ROUNDS=10;
+
+function startQuiz(){
+  document.getElementById('gmenu').style.display='none';
+  document.getElementById('gquiz').classList.add('active');
+  qScore=0;qTotal=0;qStreak=0;
+  nextQuestion();
+}
+document.getElementById('start-quiz').onclick=startQuiz;
+document.getElementById('gnext').onclick=nextQuestion;
+document.getElementById('gr-again').onclick=()=>{
+  const mode=document.getElementById('gr-again').dataset.mode;
+  if(mode==='quiz')startQuiz();else startMem();
+};
+
+function nextQuestion(){
+  if(qTotal>=QUIZ_ROUNDS){showQuizResult();return;}
+  qAnswered=false;
+  document.getElementById('gnext').classList.remove('show');
+  document.getElementById('gq-fb').className='gq-feedback';
+  document.getElementById('gq-fb').textContent='';
+
+  // Pick random element
+  qEl=EL[Math.floor(Math.random()*EL.length)];
+  const cc=CAT_COLORS[qEl.cat]||'#60a5fa';
+
+  document.getElementById('gq-sym').style.setProperty('--qcolor',cc);
+  document.getElementById('gq-sym').style.setProperty('--qglow',cc+'22');
+  document.getElementById('gq-sym-big').textContent=qEl.sym;
+  document.getElementById('gq-sym-big').style.color=cc;
+  document.getElementById('gq-sym-num').textContent='מספר אטומי '+qEl.n;
+
+  // Random question type
+  const types=['name','number','category'];
+  qMode=types[Math.floor(Math.random()*types.length)];
+  const qTexts={name:'מה השם העברי של היסוד?',number:'מה המספר האטומי של היסוד?',category:'לאיזו קטגוריה שייך היסוד?'};
+  document.getElementById('gq-question').textContent=qTexts[qMode];
+
+  // Build options
+  const opts=buildOpts(qEl,qMode);
+  const container=document.getElementById('gq-opts');
+  container.innerHTML='';
+  opts.forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='gq-opt';
+    b.textContent=opt.label;
+    b.onclick=()=>answer(b,opt.correct,opts);
+    container.appendChild(b);
+  });
+
+  qTotal++;
+  document.getElementById('gq-bar').style.width=(qTotal/QUIZ_ROUNDS*100)+'%';
+  updateQuizHeader();
+}
+
+function buildOpts(el,mode){
+  let correct,getLabel,pool;
+  if(mode==='name'){
+    correct=el.he;
+    getLabel=e=>e.he;
+  }else if(mode==='number'){
+    correct=String(el.n);
+    getLabel=e=>String(e.n);
+  }else{
+    correct=CATS[el.cat].he;
+    getLabel=e=>CATS[e.cat].he;
+  }
+  // Pick 3 wrong answers from different elements
+  pool=EL.filter(e=>e.n!==el.n);
+  const wrong=[];
+  const usedLabels=new Set([correct]);
+  while(wrong.length<3&&pool.length>0){
+    const idx=Math.floor(Math.random()*pool.length);
+    const lbl=getLabel(pool[idx]);
+    if(!usedLabels.has(lbl)){wrong.push({label:lbl,correct:false});usedLabels.add(lbl);}
+    pool.splice(idx,1);
+  }
+  const all=[{label:correct,correct:true},...wrong];
+  // Shuffle
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  return all;
+}
+
+function answer(btn,correct,opts){
+  if(qAnswered)return;
+  qAnswered=true;
+  const allBtns=document.querySelectorAll('.gq-opt');
+  allBtns.forEach(b=>b.disabled=true);
+  if(correct){
+    btn.classList.add('correct');
+    qScore++;qStreak++;
+    const fb=document.getElementById('gq-fb');
+    fb.className='gq-feedback ok';
+    const streakBonus=qStreak>=3?' 🔥 רצף של '+qStreak+'!':'';
+    fb.textContent='✓ נכון!'+streakBonus;
+  }else{
+    btn.classList.add('wrong');
+    qStreak=0;
+    // Show correct
+    opts.forEach((opt,i)=>{if(opt.correct)allBtns[i].classList.add('correct');});
+    const fb=document.getElementById('gq-fb');
+    fb.className='gq-feedback bad';
+    fb.textContent='✗ לא נכון';
+  }
+  updateQuizHeader();
+  document.getElementById('gnext').classList.add('show');
+  document.getElementById('gnext').textContent=qTotal>=QUIZ_ROUNDS?'ראה תוצאות 🏁':'הבא ←';
+}
+
+function updateQuizHeader(){
+  document.getElementById('gq-score').textContent='ניקוד: '+qScore+'/'+qTotal;
+  document.getElementById('gq-streak').textContent=qStreak>=3?'🔥 ×'+qStreak:'';
+}
+
+function showQuizResult(){
+  document.getElementById('gquiz').classList.remove('active');
+  document.getElementById('gresult').classList.add('active');
+  const pct=Math.round(qScore/QUIZ_ROUNDS*100);
+  const emoji=pct>=90?'🏆':pct>=70?'🥈':pct>=50?'🥉':'🔬';
+  const title=pct>=90?'מושלם!':pct>=70?'כל הכבוד!':pct>=50?'לא רע!':'נסה שוב!';
+  document.getElementById('gr-emoji').textContent=emoji;
+  document.getElementById('gr-title').textContent=title;
+  document.getElementById('gr-score').textContent=qScore+'/'+QUIZ_ROUNDS;
+  document.getElementById('gr-sub').textContent=pct+'% הצלחה — '+(pct>=70?'אתה כימאי אמיתי 🧪':'עוד קצת תרגול וזה יבוא!');
+  document.getElementById('gr-again').dataset.mode='quiz';
+}
+
+// ===== MEMORY GAME =====
+let mFlipped=[],mMatched=0,mMoves=0,mLocked=false;
+
+function startMem(){
+  document.getElementById('gmenu').style.display='none';
+  document.getElementById('gmem-panel').classList.add('active');
+  initMem();
+}
+document.getElementById('start-mem').onclick=startMem;
+document.getElementById('gm-restart').onclick=initMem;
+
+function initMem(){
+  mFlipped=[];mMatched=0;mMoves=0;mLocked=false;
+  document.getElementById('gm-moves').textContent='0';
+  document.getElementById('gm-pairs').textContent='0/8';
+  // Pick 8 random elements
+  const picked=[];
+  const pool=[...EL];
+  while(picked.length<8){
+    const idx=Math.floor(Math.random()*pool.length);
+    picked.push(pool.splice(idx,1)[0]);
+  }
+  // Create pairs: [sym-card, name-card] × 8
+  const cards=[];
+  picked.forEach(el=>{
+    cards.push({id:el.n,type:'sym',display:el.sym,pair:el.n,el});
+    cards.push({id:el.n+'n',type:'name',display:el.he,pair:el.n,el});
+  });
+  // Shuffle
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  const grid=document.getElementById('gmem-grid');
+  grid.innerHTML='';
+  cards.forEach(card=>{
+    const div=document.createElement('div');
+    div.className='mcard';
+    div.dataset.pair=card.pair;
+    div.dataset.type=card.type;
+    const cc=CAT_COLORS[card.el.cat]||'#60a5fa';
+    // Front (hidden)
+    div.innerHTML='<span class="mcard-front">?</span>';
+    div.dataset.display=card.display;
+    div.dataset.color=cc;
+    div.onclick=()=>flipCard(div);
+    grid.appendChild(div);
+  });
+}
+
+function flipCard(div){
+  if(mLocked||div.classList.contains('flipped')||div.classList.contains('matched'))return;
+  div.classList.add('flipped');
+  const cc=div.dataset.color;
+  div.innerHTML=`<div class="mcard-back"><span class="msym" style="color:${cc}">${div.dataset.display}</span></div>`;
+  mFlipped.push(div);
+  if(mFlipped.length===2){
+    mMoves++;
+    document.getElementById('gm-moves').textContent=mMoves;
+    checkMemMatch();
+  }
+}
+
+function checkMemMatch(){
+  const [a,b]=mFlipped;
+  if(a.dataset.pair===b.dataset.pair&&a.dataset.type!==b.dataset.type){
+    // Match!
+    mMatched++;
+    document.getElementById('gm-pairs').textContent=mMatched+'/8';
+    a.classList.add('matched');b.classList.add('matched');
+    mFlipped=[];
+    if(mMatched===8){
+      setTimeout(()=>{
+        document.getElementById('gmem-panel').classList.remove('active');
+        document.getElementById('gresult').classList.add('active');
+        const rating=mMoves<=12?'🏆':mMoves<=18?'🥈':'🥉';
+        document.getElementById('gr-emoji').textContent=rating;
+        document.getElementById('gr-title').textContent='השלמת את כל הזוגות!';
+        document.getElementById('gr-score').textContent=mMoves+' מהלכים';
+        document.getElementById('gr-sub').textContent=mMoves<=12?'ביצוע מדהים — זיכרון ברזל!':mMoves<=18?'כל הכבוד! עוד קצת ותשבור שיא!':'סיימת! כדאי לתרגל עוד...';
+        document.getElementById('gr-again').dataset.mode='mem';
+      },600);
+    }
+  }else{
+    mLocked=true;
+    setTimeout(()=>{
+      a.classList.remove('flipped');b.classList.remove('flipped');
+      a.innerHTML='<span class="mcard-front">?</span>';
+      b.innerHTML='<span class="mcard-front">?</span>';
+      mFlipped=[];mLocked=false;
+    },900);
+  }
+}
+function om(el){
+  CE=el;CH=[];
+  const cc=CATS[el.cat]?.color||'#60a5fa';
+  const sm={s:'מוצק',l:'נוזל',g:'גז'};
+  const sc={s:'solid',l:'liquid',g:'gas'};
+  const ft=v=>v==null?'?':v+'°C';
+  document.getElementById('mc').innerHTML=`
+    <div class="mhero" style="--hc:${cc};--hg:${cc}22">
+      <div class="mhi">
+        <div class="msym-wrap">
+          <span class="msym-big" style="color:${cc}">${el.sym}</span>
+          <div class="msym-bg"></div>
+        </div>
+        <div>
+          <div class="mnum">יסוד מספר ${el.n}</div>
+          <div class="men">${el.en}</div>
+          <div class="mhe">${el.he}</div>
+          <span class="mcb" style="border-color:${cc};color:${cc}">${CATS[el.cat]?.he||el.cat}</span>
+        </div>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="msec">
+        <div class="mst">נתונים</div>
+        <div class="dg">
+          <div class="dc"><div class="dclbl">מספר אטומי</div><div class="dcval">${el.n}</div></div>
+          <div class="dc"><div class="dclbl">מסה אטומית</div><div class="dcval">${el.mass} u</div></div>
+          <div class="dc"><div class="dclbl">מחזור</div><div class="dcval">${el.p<=7?el.p:el.p===9?'6 (L)':'7 (A)'}</div></div>
+          <div class="dc"><div class="dclbl">קבוצה</div><div class="dcval">${el.g}</div></div>
+          <div class="dc"><div class="dclbl">נק׳ היתוך</div><div class="dcval sm">${ft(el.mp)}</div></div>
+          <div class="dc"><div class="dclbl">נק׳ רתיחה</div><div class="dcval sm">${ft(el.bp)}</div></div>
+          <div class="dc full"><div class="dclbl">מצב צבירה (25°C)</div><div style="margin-top:6px"><span class="sbadge ${sc[el.st]||'solid'}">${sm[el.st]||'?'}</span></div></div>
+        </div>
+      </div>
+      <div class="msec">
+        <div class="mst">תצורת אלקטרונים</div>
+        <div class="conf-box">${el.conf}</div>
+      </div>
+      <div class="msec">
+        <div class="mst">על היסוד</div>
+        <div class="desc-text">${el.desc}</div>
+      </div>
+      <div class="msec">
+        <div class="mst">שאל על ${el.he}</div>
+        <div class="ai-chat">
+          <div class="ai-msgs" id="am"></div>
+          <div class="ai-ir">
+            <input class="ai-inp" id="ai" type="text" placeholder="שאלה על ${el.he}..." dir="rtl">
+            <button class="ai-send" id="as" onclick="sa()">שאל ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('ai').addEventListener('keydown',e=>{if(e.key==='Enter')sa();});
+  document.getElementById('ov').classList.add('open');
+}
+async function sa(){
+  const inp=document.getElementById('ai'),btn=document.getElementById('as'),msgs=document.getElementById('am');
+  const q=inp.value.trim();if(!q)return;inp.value='';btn.disabled=true;
+  const ud=document.createElement('div');ud.className='ai-msg user';ud.textContent=q;msgs.appendChild(ud);
+  const ld=document.createElement('div');ld.className='ai-msg assistant';ld.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';msgs.appendChild(ld);msgs.scrollTop=msgs.scrollHeight;
+  CH.push({role:'user',content:q});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:`אתה מומחה כימיה. אנחנו מדברים על: ${CE.en} (${CE.he}), מספר ${CE.n}. ענה בעברית, קצר ומעניין, עד 3 פסקאות.`,messages:CH})});
+    const data=await r.json();const t=data.content?.[0]?.text||'שגיאה';
+    CH.push({role:'assistant',content:t});ld.textContent=t;
+  }catch(e){ld.textContent='שגיאה בחיבור. נסה שוב.';}
+  btn.disabled=false;msgs.scrollTop=msgs.scrollHeight;
+}
+document.getElementById('mcl').onclick=()=>document.getElementById('ov').classList.remove('open');
+document.getElementById('ov').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');};
+document.getElementById('search').oninput=e=>{ST=e.target.value.trim();rt();};
+
+// === SPACE CANVAS ===
+(function(){
+  const canvas = document.getElementById('space-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars=[], nebulae=[], shootingStars=[], frame=0;
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    initStars();
+    initNebulae();
+  }
+
+  function rand(a,b){return a+Math.random()*(b-a);}
+
+  function initStars(){
+    stars=[];
+    const count = Math.floor(W*H/1800);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x:rand(0,W), y:rand(0,H),
+        r:rand(0.3,2.2),
+        base:rand(0.15,1),
+        speed:rand(0.3,1.5),
+        phase:rand(0,Math.PI*2),
+        color:['#ffffff','#b8d4ff','#ffd9a0','#ffb8b8','#c8b8ff'][Math.floor(rand(0,5))]
+      });
+    }
+  }
+
+  function initNebulae(){
+    nebulae=[
+      {x:W*0.15, y:H*0.2,  rx:W*0.35, ry:H*0.3,  r1:'rgba(30,80,180,0.22)', r2:'rgba(80,20,160,0.12)', r3:'rgba(20,120,200,0.06)', drift:0},
+      {x:W*0.85, y:H*0.75, rx:W*0.32, ry:H*0.35, r1:'rgba(120,40,180,0.2)',  r2:'rgba(200,60,120,0.1)', r3:'rgba(60,20,140,0.05)', drift:1},
+      {x:W*0.5,  y:H*0.5,  rx:W*0.25, ry:H*0.2,  r1:'rgba(20,60,120,0.12)', r2:'rgba(10,100,180,0.07)',r3:'rgba(60,40,160,0.04)', drift:2},
+      {x:W*0.7,  y:H*0.2,  rx:W*0.2,  ry:H*0.18, r1:'rgba(200,100,30,0.1)', r2:'rgba(180,60,20,0.06)', r3:'rgba(255,140,40,0.03)',drift:3},
+      {x:W*0.3,  y:H*0.8,  rx:W*0.22, ry:H*0.2,  r1:'rgba(40,160,140,0.1)', r2:'rgba(20,100,120,0.06)',r3:'rgba(60,200,180,0.03)',drift:4},
+    ];
+  }
+
+  function spawnShooting(){
+    if(Math.random()<0.003){
+      const x = rand(0, W*0.7);
+      const y = rand(0, H*0.4);
+      shootingStars.push({x,y,len:rand(80,180),speed:rand(8,16),angle:rand(25,45)*Math.PI/180,alpha:1,trail:[]});
+    }
+  }
+
+  function drawNebulae(t){
+    nebulae.forEach((n,i)=>{
+      const ox = Math.sin(t*0.0003+i*1.2)*W*0.02;
+      const oy = Math.cos(t*0.0004+i*0.9)*H*0.02;
+      const cx = n.x+ox, cy = n.y+oy;
+      // Outer glow
+      let g = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(n.rx,n.ry));
+      g.addColorStop(0,  n.r1);
+      g.addColorStop(0.4,n.r2);
+      g.addColorStop(0.7,n.r3);
+      g.addColorStop(1,  'transparent');
+      ctx.save();
+      ctx.scale(n.rx/Math.max(n.rx,n.ry),n.ry/Math.max(n.rx,n.ry));
+      ctx.fillStyle=g;
+      ctx.beginPath();
+      ctx.arc(cx*(Math.max(n.rx,n.ry)/n.rx), cy*(Math.max(n.rx,n.ry)/n.ry), Math.max(n.rx,n.ry),0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawStars(t){
+    stars.forEach(s=>{
+      const twinkle = s.base + Math.sin(t*s.speed*0.001+s.phase)*0.4*(1-s.base);
+      const alpha = Math.max(0.05, Math.min(1, twinkle));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Glow for bigger stars
+      if(s.r>1.4){
+        const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4);
+        g.addColorStop(0,s.color);g.addColorStop(1,'transparent');
+        ctx.fillStyle=g;
+        ctx.beginPath();ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2);ctx.fill();
+      }
+      ctx.fillStyle=s.color;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawShooting(t){
+    shootingStars.forEach((s,i)=>{
+      s.x += Math.cos(s.angle)*s.speed;
+      s.y += Math.sin(s.angle)*s.speed;
+      s.alpha -= 0.018;
+      if(s.alpha<=0){shootingStars.splice(i,1);return;}
+      ctx.save();
+      ctx.globalAlpha=s.alpha;
+      const grad=ctx.createLinearGradient(s.x,s.y,s.x-Math.cos(s.angle)*s.len,s.y-Math.sin(s.angle)*s.len);
+      grad.addColorStop(0,'rgba(255,255,255,0.9)');
+      grad.addColorStop(0.3,'rgba(180,220,255,0.5)');
+      grad.addColorStop(1,'transparent');
+      ctx.strokeStyle=grad;
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(s.x,s.y);
+      ctx.lineTo(s.x-Math.cos(s.angle)*s.len,s.y-Math.sin(s.angle)*s.len);
+      ctx.stroke();
+      // Head flash
+      ctx.fillStyle='rgba(255,255,255,0.95)';
+      ctx.beginPath();ctx.arc(s.x,s.y,1.5,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  // Milky Way band
+  function drawMilkyWay(){
+    const g=ctx.createLinearGradient(0,H*0.1,W,H*0.9);
+    g.addColorStop(0,'transparent');
+    g.addColorStop(0.2,'rgba(60,80,160,0.04)');
+    g.addColorStop(0.5,'rgba(100,120,200,0.07)');
+    g.addColorStop(0.8,'rgba(60,80,160,0.04)');
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    // Deep space bg
+    ctx.fillStyle='#020408';
+    ctx.fillRect(0,0,W,H);
+    drawMilkyWay();
+    drawNebulae(t);
+    drawStars(t);
+    spawnShooting();
+    drawShooting(t);
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize',resize);
+  resize();
+  requestAnimationFrame(draw);
+})();
+
+// === VOICE SEARCH ===
+(function(){
+  const btn=document.getElementById('mic-btn');
+  if(!btn)return;
+
+  // Toast
+  const toast=document.createElement('div');
+  toast.className='mic-toast';
+  toast.innerHTML='<span class="mic-dot"></span><span id="mic-txt">מקשיב...</span>';
+  document.body.appendChild(toast);
+
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    btn.title='הדפדפן שלך לא תומך בחיפוש קולי';
+    btn.style.opacity='0.3';
+    btn.style.cursor='not-allowed';
+    return;
+  }
+
+  const rec=new SR();
+  rec.lang='he-IL';
+  rec.interimResults=true;
+  rec.maxAlternatives=3;
+  let active=false;
+
+  function showToast(txt){
+    document.getElementById('mic-txt').textContent=txt;
+    toast.classList.add('show');
+  }
+  function hideToast(){toast.classList.remove('show');}
+
+  btn.onclick=function(){
+    if(active){rec.stop();return;}
+    try{rec.start();}catch(e){}
+  };
+
+  rec.onstart=function(){
+    active=true;
+    btn.classList.add('listening');
+    btn.textContent='⏹️';
+    showToast('מקשיב... דבר עכשיו');
+  };
+
+  rec.onresult=function(e){
+    let interim='',final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal)final+=t;
+      else interim+=t;
+    }
+    const txt=final||interim;
+    if(txt){
+      document.getElementById('search').value=txt;
+      ST=txt.trim();rt();
+      showToast('🔍 חיפוש: '+txt);
+    }
+  };
+
+  rec.onspeechend=function(){rec.stop();};
+
+  rec.onend=function(){
+    active=false;
+    btn.classList.remove('listening');
+    btn.textContent='🎙️';
+    setTimeout(hideToast,1800);
+  };
+
+  rec.onerror=function(e){
+    active=false;
+    btn.classList.remove('listening');
+    btn.textContent='🎙️';
+    const msgs={
+      'no-speech':'לא זוהתה דיבור — נסה שוב',
+      'not-allowed':'יש לאשר גישה למיקרופון',
+      'network':'שגיאת רשת',
+    };
+    showToast(msgs[e.error]||'שגיאה: '+e.error);
+    setTimeout(hideToast,2500);
+  };
+})();
+
+bf();rt();
+
+// Register Service Worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(()=>console.log('SW registered'))
+      .catch(e=>console.log('SW error:',e));
+  });
+}
+</script>
+</body>
+</html>
